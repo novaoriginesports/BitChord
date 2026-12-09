@@ -1184,9 +1184,9 @@ private fun TransportGlyph(
                         .background(
                             brush = Brush.linearGradient(
                                 colors = listOf(
-                                    Color(0xFF75B8F2).copy(alpha = 0.96f),
-                                    Color(0xFF245A91).copy(alpha = 0.94f),
-                                    Color(0xFF102B4B).copy(alpha = 0.98f),
+                                    Color(0xFF6B7F67).copy(alpha = 0.98f),
+                                    Color(0xFF3E5A3F).copy(alpha = 0.96f),
+                                    Color(0xFF1E3A2E).copy(alpha = 0.99f),
                                 ),
                             ),
                             shape = CircleShape,
