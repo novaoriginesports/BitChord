@@ -538,13 +538,13 @@ private fun HomeTitle(
             }
         }
         Text(
-            text = "A universe of sound.",
+            text = "Your next favourite starts here.",
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(bottom = 5.dp),
         )
         Text(
-            text = "Made to move with your music.",
+            text = "Discover new sounds. Revisit the ones you love.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
