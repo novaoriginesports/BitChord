@@ -2713,9 +2713,9 @@ fun NowPlayingScreen(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color(0xFF1E3A2E),
-                                Color(0xFF0F1F17),
-                                Color(0xFF080E0B),
+                                Color(0xFF3A3A3C),
+                                Color(0xFF1D1D1F),
+                                Color(0xFF000000),
                             ),
                         ),
                     ),
