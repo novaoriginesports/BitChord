@@ -1,136 +1,49 @@
-# NOVA Music — Multi-Source Architecture
+# NOVA Music — Existing Source Engine Audit
 
-This is the implementation contract for the NOVA Music fork on `nova-beast-ui`.
-It extends the existing app; it is not a rewrite. The verified repository
-baseline and risks are recorded in
-[`NOVA_SOURCE_ENGINE_AUDIT.md`](NOVA_SOURCE_ENGINE_AUDIT.md).
+Audit target: `novaoriginesports/BitChord` on `nova-beast-ui`.
+Scope: source adapters, registry, resolver, provider auth, app identity, and APK workflow.
+This is a read-only code audit; no playback implementation was changed in this phase.
 
-## 1. Existing foundation (verified)
+## Findings
 
-- Android app: Kotlin, Jetpack Compose, Media3/ExoPlayer.
-- Shared Kotlin modules: `:shared` and `:sharedUi`.
-- Existing YouTube Music/InnerTube search and stream-resolution path.
-- Existing `MusicSource`, `SourceRegistry`, and `SourceResolver` framework.
-- Existing addon protocol and legacy module/QuickJS code.
-- Existing local media repository, queue, downloads, lyrics, and foreground
-  media session.
-- A JioSaavn adapter and unofficial endpoint client exist, with JioSaavn
-  disabled by default. This is **not** verified as officially licensed; do not
-  expand or ship it until provider permission and playback rights are secured.
-- Spotify-related WebView login, local playlist storage, and canvas artwork
-  exist. A supported Spotify Web API OAuth/PKCE catalogue adapter or authorized
-  Spotify audio playback integration has **not** been established by the audit.
-- The production Android flavor already uses `com.nova.music`; preserve it.
-- The existing `nova-debug-apk.yml` workflow builds `assembleProdDebug`.
+### Already implemented
 
-## 2. Target logical architecture
+| Area | Existing code | Finding |
+|---|---|---|
+| Source contract | `data/sources/MusicSource.kt` | `MusicSource` already defines config identity, kind, health, search, and stream resolution. |
+| Registry/config | `data/sources/SourceRegistry.kt` | Encrypted preferences, built-in seeding, enable/disable, source ordering, and instance creation already exist. |
+| Playback routing | `data/sources/SourceResolver.kt` | Pinned source resolution, cross-source matching, fallback, quality selection, and download routing already exist. |
+| YouTube | `data/sources/YouTubeSource.kt` | Existing adapter delegates catalogue search to `YtMusicRepository` and stream resolution to `StreamResolver`. |
+| JioSaavn | `data/sources/JioSaavnSource.kt` + `data/jiosaavn/JioSaavnService.kt` | Existing optional adapter and service are present. JioSaavn is seeded disabled by default. |
+| Addons | `data/sources/AddonSource.kt` and `data/sources/addon/*` | User-configured HTTP addon protocol exists, including manifest/capability handling. |
+| Modules | `data/sources/ModuleSource.kt` and `data/sources/module/*` | Legacy module-index/QuickJS implementation remains in the tree; registry migration comments indicate retired built-in module configs are removed. |
+| Local media | `data/LocalMediaRepository.kt` | Existing local media repository is present; keep it as a first-class source, not a remote provider. |
+| Spotify | `auth/SpotifyLoginScreen.kt`, `data/spotify/LocalPlaylistStore.kt`, `data/canvas/SpotifyCanvas.kt` | Spotify-related UI/cookie handling, local playlist persistence, and canvas artwork exist. This audit did not find a supported Spotify Web API OAuth/PKCE catalogue adapter or authorized in-app audio stream implementation. Do not describe this as Spotify streaming integration. |
 
-```text
-NOVA Compose UI
-  └── Unified Search / Source Settings / Track Details
-        └── CatalogCoordinator (incremental, backwards-compatible)
-              ├── Existing SourceRegistry
-              │     ├── YouTubeSource (existing)
-              │     ├── AddonSource (existing, user-configured)
-              │     ├── LocalMediaRepository (existing local files)
-              │     ├── SpotifyCatalogAdapter (future; official OAuth only)
-              │     └── LicensedCatalogAdapter (future; written permission)
-              └── Existing TrackMatcher + SourceResolver
-                    └── Existing Queue / Media3 PlaybackService
-```
+## Important provider and security observations
 
-The coordinator owns bounded search fan-out, timeout/cancellation, partial
-results, deduplication, attribution, and source priority. Search/catalogue
-metadata is distinct from playback permission: a result is playable only when
-its provider-approved playback route is explicitly available.
+1. `JioSaavnService.kt` calls the public `api.php` endpoint directly and performs client-side URL decryption/rendition selection. The repository does not establish that this endpoint is an official, licensed distribution API. The service also sets synthetic `X-Forwarded-For` and `X-Real-IP` headers. Do not expand this implementation or treat it as production-cleared. Before public release, obtain written provider permission/licensing and remove IP-spoofing headers; otherwise keep the source unavailable/disabled in production.
+2. `SpotifyLoginScreen.kt` obtains an `sp_dc` web-session cookie from a WebView. This is not OAuth authorization-code + PKCE and must not be reused as a Spotify API access token. Replace this flow with Spotify's supported developer authorization flow before adding catalogue/library features.
+3. Spotify playback must remain in Spotify's supported app/player/SDK handoff paths. Do not extract, proxy, record, or re-stream Spotify audio into Media3.
+4. YouTube's current InnerTube/stream-resolver path is already deeply coupled to existing app behaviour. Do not replace or duplicate it during source-engine work. Any new official YouTube playback integration must obey YouTube's player, branding, ads, and API requirements.
+5. Addon/module endpoints are user-configured external services. Preserve existing sandboxing, bounded network reads, source health/error isolation, and secret handling. Never add arbitrary downloaded code execution outside the existing reviewed sandbox.
+6. The production flavor already sets `applicationId = "com.nova.music"` and app label `Nova.`. Keep this identity.
+7. `.github/workflows/nova-debug-apk.yml` already builds `assembleProdDebug` and uploads/publishes the resulting APK. Do not add a duplicate APK workflow.
 
-## 3. Source contract and normalized results
+## Recommended implementation sequence
 
-Build incrementally around the existing `MusicSource` interface. Do not
-replace it in one migration. Add explicit, independently declared capabilities
-only when required: search, browse, library, playlists, playback, lyrics, and
-authentication.
+- Step A — add regression tests around existing `MusicSource`, `SourceRegistry`, and `SourceResolver` behaviours before changing routing.
+- Step B — add explicit source capability metadata and a normalized catalogue result type only where the current `Song` model is insufficient. Keep the current `MusicSource` contract backwards-compatible during migration.
+- Step C — make unified search fan out across enabled, searchable sources with bounded concurrency/timeouts, cancellation, attribution, stable deduplication, and partial results.
+- Step D — replace Spotify WebView cookie login with supported OAuth PKCE and implement metadata/library import only within Spotify developer policy.
+- Step E — keep JioSaavn disabled/unavailable for production until official permission and playback rights are documented. If permission is secured, implement a clean official adapter rather than extending the current unofficial endpoint.
+- Step F — preserve Media3 for local files and explicitly authorized direct streams; keep provider-owned playback within provider-approved players.
+- Step G — run targeted unit tests and the existing `assembleProdDebug` CI workflow after each change.
 
-A normalized catalogue result should retain title, artists, album, duration,
-artwork, explicit flag, provider track ID, canonical provider URL, source ID,
-and playback capability. Keep the existing `Song` mapping compatible with
-queue/history/library until a tested migration is ready.
+## Non-regression checklist
 
-Never persist OAuth tokens or web-session cookies in source configuration or
-logs. Use Android Keystore-backed storage and OAuth PKCE where supported.
-
-## 4. Provider boundaries
-
-### YouTube Music
-
-Preserve the existing adapter and resolver; do not duplicate stream extraction
-or replace existing queue/playback paths. Any new official player integration
-must use the provider-approved player surface and preserve required branding,
-ads, and playback behaviour. Do not add a downloader, ad blocker, or stream
-proxy.
-
-### Spotify
-
-Replace the WebView cookie-based login with supported OAuth authorization
-code + PKCE before implementing catalogue/library access. Use only supported
-Spotify Web API scopes and approved app/player/SDK handoff paths. Spotify
-metadata/library access does not grant permission to extract or re-stream audio
-through NOVA's Media3 player.
-
-### JioSaavn and other catalogues
-
-The existing JioSaavn client uses an unofficial endpoint; its presence in the
-repository is not proof of permission. Keep it disabled/unavailable for public
-production until written provider permission and playback rights are confirmed.
-Do not add scraping, synthetic client-IP headers, or workarounds for access
-controls. Implement future catalogue adapters against official/licensed APIs.
-
-### Local and user-owned files
-
-Keep local media as a first-class source through the existing repository and
-Media3 playback. Respect Android storage permissions and user rights.
-
-### User-configured addons
-
-Preserve the existing manifest, sandbox, bounded reads, health checks, and
-per-source failure isolation. Do not broaden addon execution privileges.
-
-## 5. Unified search behaviour
-
-1. Query only enabled sources that explicitly support search.
-2. Run source queries concurrently with bounded concurrency, timeout, and
-   cancellation.
-3. Return successful sources even when another source fails.
-4. Deduplicate conservatively: provider IDs first, then title + artist +
-   duration; retain distinct recordings and source attribution.
-5. Expose source filters and source-specific availability/error states.
-6. Never label a metadata-only result as playable.
-7. Keep existing search and playback behaviour until the replacement passes
-   regression tests.
-
-## 6. Playback routing
-
-Reuse `SourceResolver`, `TrackMatcher`, and Media3. Keep provider identity and
-playback capability attached to every result. Cross-source substitution must
-be transparent and must match the same recording; never substitute provider
-audio where the provider requires its own player.
-
-## 7. Rollout plan
-
-- Step 1 — architecture contract (completed).
-- Step 2 — audit existing source engine and provider boundaries (completed).
-- Step 3 — regression tests and capability model, without playback changes.
-- Step 4 — unified multi-source search and source filters.
-- Step 5 — supported Spotify OAuth PKCE + metadata/library integration.
-- Step 6 — additional licensed catalogue only after written permission.
-- Step 7 — targeted tests, `assembleProdDebug`, and APK publication only
-  after CI succeeds.
-
-## 8. Non-regression requirements
-
-- Keep `com.nova.music` and NOVA branding.
-- Keep the `nova-beast-ui` branch.
-- Do not remove or rename existing modules, source settings, player screens,
-  queue, downloads, or build workflows.
-- No API keys, OAuth secrets, cookies, or keystores in Git.
-- Build and test each phase before the next.
+- Preserve the current queue, Media3 service/session, downloads, offline library, lyrics, scrobbling, local playlists, and NOVA branding.
+- Preserve existing source config IDs and migration behaviour.
+- Preserve the default JioSaavn opt-out.
+- Do not add credentials, web-session cookies, or API secrets to Git or logs.
+- Do not claim an integration is playable until its provider permissions and playback capability are actually implemented and verified.
