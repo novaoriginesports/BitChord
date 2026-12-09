@@ -295,7 +295,7 @@ fun FloatingBottomBar(
                         scaleY = 1f - lag * STRETCH * SQUASH
                     }
                     .clip(pillShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
+                    .background(Color(0xFF6B7F67).copy(alpha = 0.26f)), // NOVA sage selection glow
             )
         }
 
@@ -399,9 +399,9 @@ fun FloatingBottomBar(
                     imageVector = tab.icon,
                     contentDescription = tab.label,
                     tint = if (selectedIndex == tabs.lastIndex) {
-                        MaterialTheme.colorScheme.primary
+                        Color(0xFFC7CBB8) // NOVA mist
                     } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+                        Color(0xFF6B7F67) // NOVA sage
                     },
                     modifier = Modifier.size(TAB_ICON_SIZE),
                 )
