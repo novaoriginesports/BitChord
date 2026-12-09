@@ -96,9 +96,10 @@ import com.music.bitchord.ui.player.MeshPalette
 
 /** How far the Listen now heading and feed sit above the shared top inset. */
 private val HOME_TITLE_LIFT = 28.dp
-private val NovaBlue = Color(0xFF174A78)
-private val NovaBlueGlow = Color(0xFF55A9F5)
-private val NovaBlueMist = Color(0xFFE4F2FF)
+private val NovaDeepForest = Color(0xFF0F1F17)
+private val NovaForest = Color(0xFF1E3A2E)
+private val NovaSage = Color(0xFF6B7F67)
+private val NovaMist = Color(0xFFC7CBB8)
 
 private const val RECENTS_TITLE = "Recents"
 private const val RECENT_TRACKS_PER_COLUMN = 4
@@ -489,9 +490,9 @@ private fun HomeTitle(
                     .background(
                         Brush.linearGradient(
                             colors = listOf(
-                                NovaBlueGlow.copy(alpha = 0.96f),
-                                NovaBlue,
-                                Color(0xFF071523),
+                                NovaSage.copy(alpha = 0.96f),
+                                NovaForest,
+                                NovaDeepForest,
                             ),
                         ),
                         RoundedCornerShape(18.dp),
@@ -499,7 +500,7 @@ private fun HomeTitle(
                     .border(
                         width = 1.dp,
                         brush = Brush.linearGradient(
-                            colors = listOf(Color.White.copy(alpha = 0.52f), NovaBlueGlow.copy(alpha = 0.28f), Color.White.copy(alpha = 0.08f)),
+                            colors = listOf(Color.White.copy(alpha = 0.52f), NovaSage.copy(alpha = 0.28f), Color.White.copy(alpha = 0.08f)),
                         ),
                         shape = RoundedCornerShape(18.dp),
                     ),
@@ -511,7 +512,7 @@ private fun HomeTitle(
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-1.5).sp,
                     ),
-                    color = NovaBlueMist,
+                    color = NovaMist,
                 )
             }
             Spacer(Modifier.width(12.dp))
