@@ -1,136 +1,136 @@
 # NOVA Music — Multi-Source Architecture
 
-This document is the implementation contract for the NOVA Music fork on
-`nova-beast-ui`. It extends the existing BitChord architecture; it is not a
-rewrite and must preserve the existing player, queue, library, downloads,
-foreground media session, and NOVA branding.
+This is the implementation contract for the NOVA Music fork on `nova-beast-ui`.
+It extends the existing app; it is not a rewrite. The verified repository
+baseline and risks are recorded in
+[`NOVA_SOURCE_ENGINE_AUDIT.md`](NOVA_SOURCE_ENGINE_AUDIT.md).
 
-## 1. Existing foundation (reuse; do not duplicate)
+## 1. Existing foundation (verified)
 
-- Android application: Kotlin, Jetpack Compose, Media3/ExoPlayer.
-- Shared JVM/Kotlin modules: `:shared` and `:sharedUi`.
-- Existing YouTube Music / InnerTube client and stream-resolution code.
-- Existing pluggable source/add-on mechanism and source health checks.
-- Existing Spotify account integration.
-- Existing local library, playback queue, offline library, lyrics, and
-  foreground media session.
-- Existing Go backend is for Listen Together; do not turn it into a music
-  proxy or copyrighted audio host.
+- Android app: Kotlin, Jetpack Compose, Media3/ExoPlayer.
+- Shared Kotlin modules: `:shared` and `:sharedUi`.
+- Existing YouTube Music/InnerTube search and stream-resolution path.
+- Existing `MusicSource`, `SourceRegistry`, and `SourceResolver` framework.
+- Existing addon protocol and legacy module/QuickJS code.
+- Existing local media repository, queue, downloads, lyrics, and foreground
+  media session.
+- A JioSaavn adapter and unofficial endpoint client exist, with JioSaavn
+  disabled by default. This is **not** verified as officially licensed; do not
+  expand or ship it until provider permission and playback rights are secured.
+- Spotify-related WebView login, local playlist storage, and canvas artwork
+  exist. A supported Spotify Web API OAuth/PKCE catalogue adapter or authorized
+  Spotify audio playback integration has **not** been established by the audit.
+- The production Android flavor already uses `com.nova.music`; preserve it.
+- The existing `nova-debug-apk.yml` workflow builds `assembleProdDebug`.
 
 ## 2. Target logical architecture
 
 ```text
-Compose UI
+NOVA Compose UI
   └── Unified Search / Source Settings / Track Details
-        └── CatalogCoordinator
-              ├── SourceRegistry
-              │     ├── YouTubeMusicAdapter (existing; preserve)
-              │     ├── LicensedCatalogAdapter (only with provider approval)
-              │     ├── SpotifyLibraryAdapter (metadata / user library /
-              │     │   hand-off to official Spotify app or supported SDK)
-              │     ├── LocalLibraryAdapter
-              │     └── UserConfiguredModuleAdapter (existing module contract)
-              └── TrackMatcher + MetadataMerger
-                    └── Unified Track model
-                          └── Existing Queue / Media3 PlaybackService
+        └── CatalogCoordinator (incremental, backwards-compatible)
+              ├── Existing SourceRegistry
+              │     ├── YouTubeSource (existing)
+              │     ├── AddonSource (existing, user-configured)
+              │     ├── LocalMediaRepository (existing local files)
+              │     ├── SpotifyCatalogAdapter (future; official OAuth only)
+              │     └── LicensedCatalogAdapter (future; written permission)
+              └── Existing TrackMatcher + SourceResolver
+                    └── Existing Queue / Media3 PlaybackService
 ```
 
-The coordinator owns search fan-out, timeout handling, deduplication, source
-priority, and error isolation. Adapters return catalog metadata and an
-explicit playback capability; they do not silently turn metadata URLs into
-audio streams.
+The coordinator owns bounded search fan-out, timeout/cancellation, partial
+results, deduplication, attribution, and source priority. Search/catalogue
+metadata is distinct from playback permission: a result is playable only when
+its provider-approved playback route is explicitly available.
 
-## 3. Common source contract
+## 3. Source contract and normalized results
 
-Every adapter must expose:
+Build incrementally around the existing `MusicSource` interface. Do not
+replace it in one migration. Add explicit, independently declared capabilities
+only when required: search, browse, library, playlists, playback, lyrics, and
+authentication.
 
-- Stable source ID and display name.
-- Capabilities: search, browse, playlists, library, playback, lyrics, and
-  authentication (each independently declared).
-- Search and browse methods with cancellation and bounded timeouts.
-- A normalized track identity: title, artists, album, duration, artwork,
-  explicit flag, provider ID, canonical URL, and source ID.
-- Playback resolution only when the provider's official API, SDK, and licence
-  expressly permit it.
-- Authentication state and a health-check result without exposing tokens.
-- Clear errors: unavailable, rate-limited, authentication-required,
-  unsupported-region, and provider-policy-blocked.
+A normalized catalogue result should retain title, artists, album, duration,
+artwork, explicit flag, provider track ID, canonical provider URL, source ID,
+and playback capability. Keep the existing `Song` mapping compatible with
+queue/history/library until a tested migration is ready.
 
-Never persist access tokens in source configuration or logs. Store secrets in
-Android Keystore-backed storage and use OAuth PKCE where supported.
+Never persist OAuth tokens or web-session cookies in source configuration or
+logs. Use Android Keystore-backed storage and OAuth PKCE where supported.
 
-## 4. Provider rules
+## 4. Provider boundaries
 
 ### YouTube Music
 
-Keep the existing implementation isolated behind its current adapter. Any
-new official embedded playback path must use the supported YouTube player and
-preserve its required player UI, branding, ads, and playback behaviour. Do not
-add a downloader, ad blocker, or a proxy that extracts or republishes streams.
-The IFrame Player API is a player-control API, not a licence to detach audio.
+Preserve the existing adapter and resolver; do not duplicate stream extraction
+or replace existing queue/playback paths. Any new official player integration
+must use the provider-approved player surface and preserve required branding,
+ads, and playback behaviour. Do not add a downloader, ad blocker, or stream
+proxy.
 
 ### Spotify
 
-Treat Spotify as a connected-library/catalog integration, not a source of
-audio bytes for NOVA's own player. Use supported OAuth scopes and official
-handoff / playback controls only where eligible. Do not merge Spotify streams,
-lyrics, or other Spotify content into another provider's stream. Playback
-control endpoints may require Premium and are subject to Spotify's current
-developer policy.
+Replace the WebView cookie-based login with supported OAuth authorization
+code + PKCE before implementing catalogue/library access. Use only supported
+Spotify Web API scopes and approved app/player/SDK handoff paths. Spotify
+metadata/library access does not grant permission to extract or re-stream audio
+through NOVA's Media3 player.
 
-### JioSaavn / other catalogues
+### JioSaavn and other catalogues
 
-Do not ship an unofficial or scraped endpoint as a production dependency.
-Implement an adapter only after an official API, written permission, or
-licensed distribution agreement is available. Until then show the source as
-"not configured" rather than implying playback is available.
+The existing JioSaavn client uses an unofficial endpoint; its presence in the
+repository is not proof of permission. Keep it disabled/unavailable for public
+production until written provider permission and playback rights are confirmed.
+Do not add scraping, synthetic client-IP headers, or workarounds for access
+controls. Implement future catalogue adapters against official/licensed APIs.
 
 ### Local and user-owned files
 
-Local files remain a first-class playback source through Media3. User-provided
-files may be indexed and played subject to Android storage permissions and
-the user's rights to those files.
+Keep local media as a first-class source through the existing repository and
+Media3 playback. Respect Android storage permissions and user rights.
+
+### User-configured addons
+
+Preserve the existing manifest, sandbox, bounded reads, health checks, and
+per-source failure isolation. Do not broaden addon execution privileges.
 
 ## 5. Unified search behaviour
 
-1. Search only adapters that declare `search` and are enabled.
-2. Run requests concurrently with per-source timeout and cancellation.
-3. Return successful providers even if another provider fails.
-4. Normalize metadata; deduplicate by provider IDs first, then conservative
-   title + artist + duration matching.
-5. Keep every provider attribution and canonical link visible.
-6. Sort by user-selected source priority, then relevance.
-7. Never claim that a result is playable until its playback capability has
-   been verified.
+1. Query only enabled sources that explicitly support search.
+2. Run source queries concurrently with bounded concurrency, timeout, and
+   cancellation.
+3. Return successful sources even when another source fails.
+4. Deduplicate conservatively: provider IDs first, then title + artist +
+   duration; retain distinct recordings and source attribution.
+5. Expose source filters and source-specific availability/error states.
+6. Never label a metadata-only result as playable.
+7. Keep existing search and playback behaviour until the replacement passes
+   regression tests.
 
 ## 6. Playback routing
 
-The queue stores a normalized track plus its source identity and playback
-capability. The playback router chooses only a compatible, authorized route.
-It must not substitute a different provider's audio without an explicit,
-transparent match. Existing Media3 playback remains the route for local files
-and other legally resolvable direct streams. Provider-owned players stay inside
-their required SDK/player surface.
+Reuse `SourceResolver`, `TrackMatcher`, and Media3. Keep provider identity and
+playback capability attached to every result. Cross-source substitution must
+be transparent and must match the same recording; never substitute provider
+audio where the provider requires its own player.
 
 ## 7. Rollout plan
 
-- Phase 0 — audit existing source/module contracts and current CI build.
-- Phase 1 — document and test the normalized source model and registry without
-  changing existing playback.
-- Phase 2 — route existing YouTube Music and local library through the common
-  catalog interface, preserving behaviour.
-- Phase 3 — connect Spotify library metadata and official handoff.
-- Phase 4 — add any additional catalogue only after official access and
-  playback rights are confirmed.
-- Phase 5 — add unified search UI, source filters, source health, and settings.
-- Phase 6 — run unit tests and the existing `assembleProdDebug` workflow;
-  publish the APK only after CI succeeds.
+- Step 1 — architecture contract (completed).
+- Step 2 — audit existing source engine and provider boundaries (completed).
+- Step 3 — regression tests and capability model, without playback changes.
+- Step 4 — unified multi-source search and source filters.
+- Step 5 — supported Spotify OAuth PKCE + metadata/library integration.
+- Step 6 — additional licensed catalogue only after written permission.
+- Step 7 — targeted tests, `assembleProdDebug`, and APK publication only
+  after CI succeeds.
 
 ## 8. Non-regression requirements
 
-- Keep the `com.nova.music` production application ID.
-- Keep the existing `nova-beast-ui` branch and NOVA Forest palette.
+- Keep `com.nova.music` and NOVA branding.
+- Keep the `nova-beast-ui` branch.
 - Do not remove or rename existing modules, source settings, player screens,
-  or build workflows.
-- No API keys, OAuth secrets, keystores, or user tokens in Git.
-- Each implementation phase must build and test before the next phase.
+  queue, downloads, or build workflows.
+- No API keys, OAuth secrets, cookies, or keystores in Git.
+- Build and test each phase before the next.
