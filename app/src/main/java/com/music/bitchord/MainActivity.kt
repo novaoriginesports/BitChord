@@ -131,6 +131,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.music.bitchord.auth.DiscordLoginScreen
 import com.music.bitchord.auth.SpotifyLoginScreen
+import com.music.bitchord.auth.SpotifyOAuthCoordinator
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.music.bitchord.auth.WebSessionMode
 import com.music.bitchord.auth.YtMusicLoginScreen
 import com.music.bitchord.data.AppUpdateChecker
@@ -429,6 +432,7 @@ internal fun inPageOrder(shown: List<String>, page: List<String>): Boolean {
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        consumeSpotifyOAuthCallback(intent)
         enableEdgeToEdge()
         // Before the composition, so a cold launch from a widget's artwork has
         // the request already standing by the time BitChordApp first reads it.
@@ -499,6 +503,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Completes Spotify's verified browser redirect without intercepting other app links. */
+    private fun consumeSpotifyOAuthCallback(incoming: Intent?) {
+        val callbackUri = incoming?.data ?: return
+        if (!callbackUri.scheme.equals(BuildConfig.APPLICATION_ID, ignoreCase = true) ||
+            !callbackUri.host.equals("spotify-callback", ignoreCase = true)
+        ) return
+
+        lifecycleScope.launch {
+            when (val result = SpotifyOAuthCoordinator(this@MainActivity).complete(callbackUri)) {
+                is SpotifyOAuthCoordinator.CallbackResult.Connected ->
+                    Toast.makeText(this@MainActivity, "Spotify account connected", Toast.LENGTH_LONG).show()
+                is SpotifyOAuthCoordinator.CallbackResult.Rejected ->
+                    Toast.makeText(this@MainActivity, result.reason, Toast.LENGTH_LONG).show()
+                SpotifyOAuthCoordinator.CallbackResult.NotForSpotify -> Unit
+            }
+        }
+    }
+
     /**
      * The volume keys move the DAC's own volume while direct USB output owns
      * it: Android's music stream no longer reaches that DAC, so the system
@@ -540,6 +562,7 @@ class MainActivity : AppCompatActivity() {
         // Replaces what getIntent() returns, so the extra this consumes is the
         // one that just arrived and not the one the task was started with.
         setIntent(intent)
+        consumeSpotifyOAuthCallback(intent)
         PlayerDeepLink.consume(intent)
         JamInviteLink.consume(intent)
         MusicLink.consume(intent)
