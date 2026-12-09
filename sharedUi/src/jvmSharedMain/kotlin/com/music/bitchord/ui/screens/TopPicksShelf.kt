@@ -297,12 +297,12 @@ private fun TopPickCard(
         when (pick.kind) {
             TopPickKind.PERSONAL_STATION -> {
                 PersonalStationArt(Modifier.fillMaxSize())
-                eyebrowColor = Color(0xFFC7CBB8)
+                eyebrowColor = Color(0xFFF5F5F7)
                 branded = true
             }
             TopPickKind.DISCOVERY_STATION -> {
                 DiscoveryStationArt(Modifier.fillMaxSize())
-                eyebrowColor = Color(0xFFC7CBB8)
+                eyebrowColor = Color(0xFFF5F5F7)
                 branded = true
             }
             TopPickKind.MOOD -> {
@@ -366,7 +366,7 @@ private fun TopPickCard(
                     .size(30.dp)
                     .clip(RoundedCornerShape(9.dp))
                     .background(
-                        Brush.linearGradient(listOf(Color(0xFF6B7F67), Color(0xFF1E3A2E))),
+                        Brush.linearGradient(listOf(Color(0xFF007AFF), Color(0xFF1D1D1F))),
                     )
                     .border(
                         width = 1.dp,
@@ -381,7 +381,7 @@ private fun TopPickCard(
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-0.5).sp,
                     ),
-                    color = Color(0xFFC7CBB8),
+                    color = Color(0xFFF5F5F7),
                 )
             }
         }
@@ -763,10 +763,10 @@ private fun PersonalStationArt(modifier: Modifier) {
         SizeCache { size ->
             PersonalBrushes(
                 background = Brush.horizontalGradient(
-                    0f to Color(0xFF0F1F17),
-                    0.38f to Color(0xFF1E3A2E),
-                    0.75f to Color(0xFF294936),
-                    1f to Color(0xFF0F1F17),
+                    0f to Color(0xFF1D1D1F),
+                    0.38f to Color(0xFF3A3A3C),
+                    0.75f to Color(0xFF007AFF),
+                    1f to Color(0xFF1D1D1F),
                 ),
                 // Each fold's shading runs to where its tip rests; the tip's
                 // swing is small enough that the shading needn't chase it.
@@ -795,12 +795,12 @@ private fun PersonalStationArt(modifier: Modifier) {
 }
 
 private val DiscoveryTopColors = listOf(
-    Color(0xFF1E3A2E), Color(0xFF294936), Color(0xFF365B43),
-    Color(0xFF6B7F67), Color(0xFF466B50), Color(0xFF3A5943),
+    Color(0xFF007AFF), Color(0xFF3A78C2), Color(0xFF5E5E63),
+    Color(0xFF8E8E93), Color(0xFF409CFF), Color(0xFF4A4A50),
 )
 private val DiscoveryBottomColors = listOf(
-    Color(0xFF0F1F17), Color(0xFF1E3A2E), Color(0xFF294936),
-    Color(0xFF466B50), Color(0xFF6B7F67), Color(0xFF365B43),
+    Color(0xFF1D1D1F), Color(0xFF3A3A3C), Color(0xFF007AFF),
+    Color(0xFF409CFF), Color(0xFF8E8E93), Color(0xFF3A78C2),
 )
 
 /** Where each shard meets the edge, as a share of the width; the inner ones swing. */
@@ -826,16 +826,16 @@ private fun DiscoveryStationArt(modifier: Modifier) {
             }
             DiscoveryBrushes(
                 background = Brush.linearGradient(
-                    listOf(Color(0xFF0F1F17), Color(0xFF1E3A2E)),
+                    listOf(Color(0xFF1D1D1F), Color(0xFF3A3A3C)),
                     Offset.Zero,
                     Offset(size.width, size.height),
                 ),
                 top = shards(0f, DiscoveryTopColors),
                 bottom = shards(size.height, DiscoveryBottomColors),
                 arrow = Brush.horizontalGradient(
-                    0f to Color(0xFF0F1F17),
-                    0.55f to Color(0xFF294936),
-                    1f to Color(0xFF1E3A2E),
+                    0f to Color(0xFF1D1D1F),
+                    0.55f to Color(0xFF007AFF),
+                    1f to Color(0xFF3A3A3C),
                 ),
             )
         }
@@ -879,7 +879,7 @@ private fun DiscoveryStationArt(modifier: Modifier) {
     }
 }
 
-private val DiscoveryInnerArrow = Color(0xFF0F1F17).copy(alpha = 0.42f)
+private val DiscoveryInnerArrow = Color(0xFF1D1D1F).copy(alpha = 0.42f)
 
 // ---- Mood for You -------------------------------------------------------------
 
