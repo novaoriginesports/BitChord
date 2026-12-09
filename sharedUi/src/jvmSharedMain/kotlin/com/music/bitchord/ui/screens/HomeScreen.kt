@@ -96,10 +96,10 @@ import com.music.bitchord.ui.player.MeshPalette
 
 /** How far the Listen now heading and feed sit above the shared top inset. */
 private val HOME_TITLE_LIFT = 28.dp
-private val NovaDeepForest = Color(0xFF0F1F17)
-private val NovaForest = Color(0xFF1E3A2E)
-private val NovaSage = Color(0xFF6B7F67)
-private val NovaMist = Color(0xFFC7CBB8)
+private val NovaDeepForest = Color(0xFF1D1D1F)
+private val NovaForest = Color(0xFF2C2C2E)
+private val NovaSage = Color(0xFFAAAAAA)
+private val NovaMist = Color(0xFFF5F5F7)
 
 private const val RECENTS_TITLE = "Recents"
 private const val RECENT_TRACKS_PER_COLUMN = 4
