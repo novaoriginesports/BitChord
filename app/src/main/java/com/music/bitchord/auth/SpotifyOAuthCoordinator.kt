@@ -3,7 +3,6 @@ package com.music.bitchord.auth
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import com.music.bitchord.BuildConfig
 
 /**
  * Android boundary for Spotify Authorization Code + PKCE.
@@ -14,7 +13,8 @@ import com.music.bitchord.BuildConfig
  */
 class SpotifyOAuthCoordinator(
     context: Context,
-    private val clientId: String = BuildConfig.SPOTIFY_CLIENT_ID,
+    private val clientId: String = "",
+    private val applicationId: String = context.packageName,
     private val authStore: AuthStore = AuthStore(context.applicationContext),
     private val tokenClient: SpotifyTokenClient = SpotifyTokenClient(
         clientId = clientId,
@@ -32,7 +32,7 @@ class SpotifyOAuthCoordinator(
         require(clientId.isNotBlank()) {
             "Spotify Client ID configure nahi hai. local.properties mein SPOTIFY_CLIENT_ID add karein."
         }
-        val redirectUri = "${BuildConfig.APPLICATION_ID}://spotify-callback"
+        val redirectUri = "$applicationId://spotify-callback"
         val pending = SpotifyOAuthRequest.create(clientId, redirectUri)
         authStore.setSettingSecret(KEY_PENDING_REDIRECT, pending.redirectUri)
         authStore.setSettingSecret(KEY_PENDING_VERIFIER, pending.pkce.codeVerifier)
@@ -48,7 +48,7 @@ class SpotifyOAuthCoordinator(
     /** Returns NotForSpotify for unrelated app links; pending state is single-use. */
     suspend fun complete(callbackUri: Uri?): CallbackResult {
         if (callbackUri == null ||
-            !callbackUri.scheme.equals(BuildConfig.APPLICATION_ID, ignoreCase = true) ||
+            !callbackUri.scheme.equals(applicationId, ignoreCase = true) ||
             !callbackUri.host.equals("spotify-callback", ignoreCase = true)
         ) return CallbackResult.NotForSpotify
 
