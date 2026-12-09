@@ -600,6 +600,10 @@ class SourcesTest {
     @Test
     fun `JioSaavn is off by default on a fresh install`() {
         assertFalse(SourceConfig(kind = SourceKind.JIOSAAVN).enabled)
+        // The optional adapter is not an official provider integration. Keep
+        // that distinction visible wherever its source description is shown.
+        assertTrue(SourceKind.JIOSAAVN.detail.contains("Unofficial"))
+        assertTrue(SourceKind.JIOSAAVN.detail.contains("not endorsed"))
         val sources = SourceRegistry.sourcesForInit(emptyList(), forceJioSaavnOff = true)
 
         assertFalse(sources.single { it.kind == SourceKind.JIOSAAVN }.enabled)
