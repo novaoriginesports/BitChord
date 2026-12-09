@@ -356,16 +356,33 @@ private fun TopPickCard(
             }
         }
         if (branded) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_logo),
-                contentDescription = null,
-                tint = Color.White,
+            // NOVA's own monogram: keep the recommendation cards distinct
+            // from the upstream BitChord identity.
+            Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(top = 12.dp, end = 12.dp)
-                    .height(15.dp)
-                    .aspectRatio(730f / 484f),
-            )
+                    .size(30.dp)
+                    .clip(RoundedCornerShape(9.dp))
+                    .background(
+                        Brush.linearGradient(listOf(Color(0xFF6B7F67), Color(0xFF1E3A2E))),
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = Color.White.copy(alpha = 0.45f),
+                        shape = RoundedCornerShape(9.dp),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "N",
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = (-0.5).sp,
+                    ),
+                    color = Color(0xFFC7CBB8),
+                )
+            }
         }
         CardCaption(text, eyebrowColor, Modifier.align(Alignment.BottomStart))
     }
