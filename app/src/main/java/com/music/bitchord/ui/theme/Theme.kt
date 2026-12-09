@@ -19,50 +19,50 @@ import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppFont
 
-// NOVA MUSIC — Forest palette supplied for the original brand identity.
-val NovaDeepForest = Color(0xFF0F1F17)
-val NovaForest = Color(0xFF1E3A2E)
-val NovaMoss = Color(0xFF3E5A3F)
-val NovaSage = Color(0xFF6B7F67)
-val NovaMist = Color(0xFFC7CBB8)
-val NovaCharcoal = Color(0xFF3D4337)
+// NOVA MUSIC — Apple Modern palette, adapted as NOVA's own visual system.
+val NovaDeepForest = Color(0xFF1D1D1F) // Primary ink
+val NovaForest = Color(0xFF2C2C2E) // Elevated dark surface
+val NovaMoss = Color(0xFF8E8E93) // Secondary gray
+val NovaSage = Color(0xFFAAAAAA) // Muted gray
+val NovaMist = Color(0xFFF5F5F7) // Soft white canvas
+val NovaCharcoal = Color(0xFF3A3A3C) // Dark surface variant
 
-// Legacy blue tokens retained for older artwork and compatibility surfaces.
-val NovaBlue = Color(0xFF183A63)
-val NovaBlueGlow = Color(0xFF4D8DCE)
-val NovaBlueMist = Color(0xFFB9D8F5)
-
-// Apple Music's signature red. Kept only for the spots that explicitly need it.
-val AccentRed = Color(0xFFFA2D48)
+// Electric blue is the new NOVA accent; legacy names stay stable for callers.
+val NovaBlue = Color(0xFF007AFF)
+val NovaBlueGlow = Color(0xFF409CFF)
+val NovaBlueMist = Color(0xFFD6E9FF)
+val AccentRed = Color(0xFFFF453A)
 
 private val DarkColors = darkColorScheme(
-    primary = NovaSage,
-    onPrimary = NovaDeepForest,
-    secondary = NovaMoss,
+    primary = NovaBlue,
+    onPrimary = Color.White,
+    secondary = NovaSage,
     onSecondary = NovaDeepForest,
-    tertiary = NovaForest,
-    onTertiary = NovaMist,
+    tertiary = NovaBlueGlow,
+    onTertiary = Color.White,
     background = NovaDeepForest,
     onBackground = NovaMist,
     surface = NovaForest,
     onSurface = NovaMist,
     surfaceVariant = NovaCharcoal,
     onSurfaceVariant = NovaSage,
-    outline = NovaSage,
+    outline = NovaMoss,
 )
 
 private val LightColors = lightColorScheme(
-    primary = NovaForest,
+    primary = NovaBlue,
     onPrimary = Color.White,
-    secondary = NovaSage,
+    secondary = NovaMoss,
     onSecondary = Color.White,
+    tertiary = NovaBlueGlow,
+    onTertiary = Color.White,
     background = NovaMist,
     onBackground = NovaDeepForest,
-    surface = Color(0xFFE5E8DA),
+    surface = Color.White,
     onSurface = NovaDeepForest,
-    surfaceVariant = NovaMist,
+    surfaceVariant = Color(0xFFE5E5EA),
     onSurfaceVariant = NovaCharcoal,
-    outline = NovaSage,
+    outline = NovaMoss,
 )
 
 /**
