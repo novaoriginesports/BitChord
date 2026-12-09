@@ -33,6 +33,23 @@ class SpotifyPkceTest {
     }
 
     @Test
+    fun `restores pending values only when challenge matches verifier`() {
+        val original = SpotifyPkce.create()
+        val restored = SpotifyPkce.restore(
+            original.codeVerifier,
+            original.codeChallenge,
+            original.state,
+        )
+        assertEquals(original, restored)
+        try {
+            SpotifyPkce.restore(original.codeVerifier, "incorrect-challenge", original.state)
+            throw AssertionError("Expected invalid PKCE challenge to be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected: encrypted pending state must remain internally consistent.
+        }
+    }
+
+    @Test
     fun `accepts only the exact callback state`() {
         val pkce = SpotifyPkce.create()
         assertTrue(pkce.acceptsState(pkce.state))
