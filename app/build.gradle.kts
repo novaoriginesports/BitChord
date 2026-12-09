@@ -343,6 +343,8 @@ dependencies {
     implementation("androidx.media3:media3-session:1.11.0")
     implementation("androidx.media3:media3-common:1.11.0")
     implementation("androidx.media3:media3-datasource-okhttp:1.11.0")
+    // Spotify OAuth PKCE token exchange uses the platform-independent OkHttp client.
+    implementation("com.squareup.okhttp3:okhttp:5.3.2")
     // The lyrics share's video: a canvas clip, blurred, with the card laid over it.
     implementation("androidx.media3:media3-transformer:1.11.0")
     implementation("androidx.media3:media3-effect:1.11.0")
