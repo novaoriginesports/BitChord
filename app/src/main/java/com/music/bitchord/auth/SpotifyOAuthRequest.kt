@@ -42,7 +42,8 @@ object SpotifyOAuthRequest {
             "Redirect URI cannot contain a fragment or user info"
         }
         require(redirect.scheme.equals("https", true) ||
-            (redirect.scheme.matches(Regex("[A-Za-z][A-Za-z0-9+.-]*")) && redirect.host != null)) {
+            (!redirect.scheme.equals("http", true) &&
+                redirect.scheme.matches(Regex("[A-Za-z][A-Za-z0-9+.-]*")) && redirect.host != null)) {
             "Use HTTPS or an app-specific custom scheme with a host"
         }
 
