@@ -328,14 +328,14 @@ internal fun LandscapeArtwork(
                     shape = sleeveShape()
                     clip = true
                 }
-                .background(Color.Black.copy(alpha = 0.18f)),
+                .background(Color(0xFF0F1F17).copy(alpha = 0.32f)),
             contentAlignment = Alignment.Center,
         ) {
             if (!artLoaded && !canvasRendered) {
                 Icon(
                     imageVector = BitChordIcons.MusicNote,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.35f),
+                    tint = Color(0xFF6B7F67).copy(alpha = 0.72f),
                     modifier = Modifier.fillMaxSize(0.36f),
                 )
             }
