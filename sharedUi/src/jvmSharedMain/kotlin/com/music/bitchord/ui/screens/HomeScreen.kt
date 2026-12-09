@@ -439,7 +439,10 @@ fun CompactTrackRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = (-0.25).sp,
+                ),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -490,9 +493,9 @@ private fun HomeTitle(
                     .background(
                         Brush.linearGradient(
                             colors = listOf(
-                                NovaSage.copy(alpha = 0.96f),
-                                NovaForest,
-                                NovaDeepForest,
+                                Color(0xFF409CFF),
+                                Color(0xFF007AFF),
+                                Color(0xFF1D1D1F),
                             ),
                         ),
                         RoundedCornerShape(18.dp),
