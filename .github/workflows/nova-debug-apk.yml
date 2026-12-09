@@ -11,6 +11,8 @@ permissions:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    env:
+      SPOTIFY_CLIENT_ID: ${{ vars.SPOTIFY_CLIENT_ID }}
     steps:
       - name: Checkout NOVA MUSIC
         uses: actions/checkout@v4
