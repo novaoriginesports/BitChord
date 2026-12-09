@@ -30,6 +30,21 @@ data class SpotifyPkce private constructor(
         private const val VERIFIER_BYTES = 32
         private const val STATE_BYTES = 32
 
+        /** Restores a verifier/challenge/state tuple read from encrypted pending-auth storage. */
+        fun restore(codeVerifier: String, codeChallenge: String, state: String): SpotifyPkce {
+            require(codeVerifier.isNotBlank() && codeChallenge.isNotBlank() && state.isNotBlank()) {
+                "PKCE values must not be blank"
+            }
+            val expectedChallenge = MessageDigest.getInstance("SHA-256")
+                .digest(codeVerifier.toByteArray(Charsets.US_ASCII))
+                .base64Url()
+            require(MessageDigest.isEqual(
+                expectedChallenge.toByteArray(Charsets.US_ASCII),
+                codeChallenge.toByteArray(Charsets.US_ASCII),
+            )) { "PKCE challenge does not match verifier" }
+            return SpotifyPkce(codeVerifier, codeChallenge, state)
+        }
+
         /** Creates RFC 7636 S256 values and an independent CSRF state token. */
         fun create(): SpotifyPkce {
             val verifier = randomBytes(VERIFIER_BYTES).base64Url()
