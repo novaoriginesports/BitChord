@@ -2,7 +2,7 @@ name: NOVA MUSIC Android Debug APK
 
 on:
   push:
-    branches: [nova-music-branding]
+    branches: [nova-music-branding, nova-beast-ui]
   workflow_dispatch:
 
 permissions:
