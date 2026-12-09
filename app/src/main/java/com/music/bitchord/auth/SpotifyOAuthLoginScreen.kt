@@ -19,10 +19,11 @@ import androidx.compose.ui.unit.dp
 /** Minimal browser-based Spotify PKCE sign-in surface. */
 @Composable
 fun SpotifyOAuthLoginScreen(
+    clientId: String = "",
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val coordinator = remember(context) { SpotifyOAuthCoordinator(context) }
+    val coordinator = remember(context, clientId) { SpotifyOAuthCoordinator(context, clientId = clientId) }
     var message by remember { mutableStateOf("Secure sign-in opens Spotify in your browser.") }
     var launching by remember { mutableStateOf(false) }
 
