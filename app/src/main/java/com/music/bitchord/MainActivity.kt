@@ -130,7 +130,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.music.bitchord.auth.DiscordLoginScreen
-import com.music.bitchord.auth.SpotifyLoginScreen
+import com.music.bitchord.auth.SpotifyOAuthLoginScreen
 import com.music.bitchord.auth.SpotifyOAuthCoordinator
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -6166,12 +6166,8 @@ private fun BitChordApp(
                             color = MaterialTheme.colorScheme.onBackground,
                         )
                     }
-                    SpotifyLoginScreen(
+                    SpotifyOAuthLoginScreen(
                         modifier = Modifier.navigationBarsPadding(),
-                        onConnected = { token ->
-                            AppSettings.setSpotifySpdcToken(token)
-                            showSpotifyLogin = false
-                        },
                     )
                 }
             }
