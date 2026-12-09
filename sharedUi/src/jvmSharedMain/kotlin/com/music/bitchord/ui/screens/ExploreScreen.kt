@@ -250,16 +250,16 @@ private fun duotone(shadow: Color, highlight: Color): ColorFilter {
     )
 }
 
-/** For a button that came without YouTube's colour: muted, never neon. */
+/** Apple Modern fallbacks: restrained graphite tones with NOVA electric-blue accents. */
 private fun fallbackMoodColor(title: String): Color = when ((title.hashCode() and Int.MAX_VALUE) % 8) {
-    0 -> Color(0xFFCC6A55)
-    1 -> Color(0xFFC07A92)
-    2 -> Color(0xFF9C8AC0)
-    3 -> Color(0xFF8090C8)
-    4 -> Color(0xFFD0A060)
-    5 -> Color(0xFF6A88B0)
-    6 -> Color(0xFF7AAED0)
-    else -> Color(0xFF86B890)
+    0 -> Color(0xFF007AFF)
+    1 -> Color(0xFF5E5E63)
+    2 -> Color(0xFF8E8E93)
+    3 -> Color(0xFF3A78C2)
+    4 -> Color(0xFFAEAEB2)
+    5 -> Color(0xFF4A4A50)
+    6 -> Color(0xFF409CFF)
+    else -> Color(0xFFD1D1D6)
 }
 
 /** Gap between mood cards, in both directions. */
