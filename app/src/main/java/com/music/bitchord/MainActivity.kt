@@ -511,7 +511,7 @@ class MainActivity : AppCompatActivity() {
         ) return
 
         lifecycleScope.launch {
-            when (val result = SpotifyOAuthCoordinator(this@MainActivity).complete(callbackUri)) {
+            when (val result = SpotifyOAuthCoordinator(this@MainActivity, clientId = BuildConfig.SPOTIFY_CLIENT_ID).complete(callbackUri)) {
                 is SpotifyOAuthCoordinator.CallbackResult.Connected ->
                     Toast.makeText(this@MainActivity, "Spotify account connected", Toast.LENGTH_LONG).show()
                 is SpotifyOAuthCoordinator.CallbackResult.Rejected ->
@@ -6167,6 +6167,7 @@ private fun BitChordApp(
                         )
                     }
                     SpotifyOAuthLoginScreen(
+                        clientId = BuildConfig.SPOTIFY_CLIENT_ID,
                         modifier = Modifier.navigationBarsPadding(),
                     )
                 }
