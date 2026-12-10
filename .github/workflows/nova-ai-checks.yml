@@ -26,8 +26,12 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # GitHub's Ubuntu Android image already provides the SDK. Avoid the
+      # setup-android action's deprecated "tools" package installation.
+      - name: Install Android platform
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "platforms;android-37"
 
       - name: Grant Gradle execute permission
         run: chmod +x gradlew
