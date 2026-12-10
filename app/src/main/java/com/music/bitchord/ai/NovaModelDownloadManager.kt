@@ -57,14 +57,7 @@ class NovaModelDownloadManager(context: Context) {
             }
 
             mutableState.value = NovaModelDownloadState.Downloading(0L, model.expectedBytes)
-            connection = (URL(model.url).openConnection() as HttpURLConnection).apply {
-                connectTimeout = 15_000
-                readTimeout = 30_000
-                instanceFollowRedirects = false
-                requestMethod = "GET"
-                setRequestProperty("Accept", "application/octet-stream")
-            }
-            connection.connect()
+            connection = openVerifiedHttpsConnection(URL(model.url))
             if (connection.responseCode !in 200..299) {
                 throw IOException("Model server returned HTTP ${connection.responseCode}.")
             }
@@ -128,6 +121,54 @@ class NovaModelDownloadManager(context: Context) {
         val deleted = !file.exists() || file.delete()
         if (deleted) mutableState.value = NovaModelDownloadState.Idle
         return deleted
+    }
+
+
+    /**
+     * Follow common model-host redirects (for example, a model registry to a
+     * CDN) without allowing HTTPS to downgrade to clear-text HTTP.
+     */
+    private fun openVerifiedHttpsConnection(initialUrl: URL): HttpURLConnection {
+        var currentUrl = initialUrl
+        repeat(MAX_REDIRECTS + 1) { redirectCount ->
+            if (!currentUrl.protocol.equals("https", ignoreCase = true)) {
+                throw IOException("Model download redirects must remain HTTPS.")
+            }
+            val current = (currentUrl.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15_000
+                readTimeout = 30_000
+                instanceFollowRedirects = false
+                requestMethod = "GET"
+                setRequestProperty("Accept", "application/octet-stream")
+            }
+            current.connect()
+            val status = current.responseCode
+            if (status in REDIRECT_CODES) {
+                val location = current.getHeaderField("Location")
+                current.disconnect()
+                if (location.isNullOrBlank()) {
+                    throw IOException("Model server returned a redirect without a destination.")
+                }
+                if (redirectCount == MAX_REDIRECTS) {
+                    throw IOException("Model server exceeded the redirect limit.")
+                }
+                currentUrl = URL(currentUrl, location)
+            } else {
+                return current
+            }
+        }
+        throw IOException("Could not resolve model download URL.")
+    }
+
+    private companion object {
+        const val MAX_REDIRECTS = 5
+        val REDIRECT_CODES = setOf(
+            HttpURLConnection.HTTP_MOVED_PERM,
+            HttpURLConnection.HTTP_MOVED_TEMP,
+            HttpURLConnection.HTTP_SEE_OTHER,
+            307,
+            308,
+        )
     }
 
     private fun sha256(file: File): String {
