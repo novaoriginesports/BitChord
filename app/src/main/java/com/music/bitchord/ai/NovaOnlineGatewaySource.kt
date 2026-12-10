@@ -38,9 +38,13 @@ class NovaOnlineGatewaySource(
     override val kind: NovaAiSourceKind = NovaAiSourceKind.ONLINE
 
     override suspend fun isConfigured(): Boolean =
-        gatewayBaseUrl.startsWith("https://", ignoreCase = true) &&
-            gatewayBaseUrl.length <= MAX_URL_LENGTH &&
-            gatewayBaseUrl.substringAfter("https://").isNotBlank()
+        gatewayBaseUrl.length <= MAX_URL_LENGTH && runCatching {
+            val url = java.net.URL(gatewayBaseUrl)
+            val secure = url.protocol.equals("https", ignoreCase = true)
+            val localTestEndpoint = url.protocol.equals("http", ignoreCase = true) &&
+                url.host in setOf("localhost", "127.0.0.1")
+            (secure || localTestEndpoint) && url.host.isNotBlank() && url.userInfo == null
+        }.getOrDefault(false)
 
     override fun streamReply(messages: List<NovaAiMessage>): Flow<String> = flow {
         require(messages.isNotEmpty()) { "At least one message is required." }
