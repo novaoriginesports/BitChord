@@ -7,10 +7,17 @@ import com.music.bitchord.ai.NovaModelDownloadState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Job
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import kotlinx.coroutines.flow.collect
+import com.music.bitchord.BuildConfig
+import com.music.bitchord.ai.NovaAiMessage
+import com.music.bitchord.ai.NovaOnlineGatewaySource
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +47,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +74,17 @@ fun NovaAiChatScreen(
     modifier: Modifier = Modifier,
 ) {
     var prompt by rememberSaveable { mutableStateOf("") }
+    var chatMessages by remember { mutableStateOf(listOf<NovaAiMessage>()) }
+    var sending by remember { mutableStateOf(false) }
+    var sendError by remember { mutableStateOf<String?>(null) }
+    val gatewayUrl = BuildConfig.NOVA_AI_GATEWAY_URL
+    val httpClient = remember { HttpClient(OkHttp) }
+    val onlineSource = remember(gatewayUrl, httpClient) {
+        NovaOnlineGatewaySource(gatewayUrl, httpClient)
+    }
+    DisposableEffect(httpClient) {
+        onDispose { httpClient.close() }
+    }
     val context = LocalContext.current
     val downloadManager = remember(context) { NovaModelDownloadManager(context) }
     val downloadState by downloadManager.state.collectAsState()
@@ -287,21 +306,94 @@ fun NovaAiChatScreen(
                 }
             }
 
+            if (chatMessages.isNotEmpty()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    chatMessages.forEach { message ->
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = if (message.role == "user") accent.copy(alpha = 0.18f)
+                                else MaterialTheme.colorScheme.surfaceVariant,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = message.content.ifBlank { "…" },
+                                modifier = Modifier.padding(14.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
+                }
+            }
+            sendError?.let { error ->
+                Text(
+                    text = error,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            }
+            if (gatewayUrl.isBlank()) {
+                Text(
+                    "NOVA online gateway is awaiting deployment. No provider key is needed in the app.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+            }
             OutlinedTextField(
                 value = prompt,
                 onValueChange = { prompt = it },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                enabled = false,
-                placeholder = { Text("NOVA AI setup is coming next…") },
+                enabled = gatewayUrl.isNotBlank() && !sending,
+                placeholder = { Text("Message NOVA AI…") },
                 trailingIcon = {
-                    Icon(Icons.Rounded.Send, contentDescription = null)
+                    IconButton(
+                        enabled = gatewayUrl.isNotBlank() && prompt.isNotBlank() && !sending,
+                        onClick = {
+                            val userText = prompt.trim()
+                            if (userText.isNotEmpty()) {
+                                prompt = ""
+                                sendError = null
+                                val history = chatMessages + NovaAiMessage("user", userText)
+                                chatMessages = history + NovaAiMessage("assistant", "")
+                                sending = true
+                                downloadScope.launch {
+                                    try {
+                                        onlineSource.streamReply(history).collect { token ->
+                                            val last = chatMessages.lastOrNull()
+                                            if (last?.role == "assistant") {
+                                                chatMessages = chatMessages.dropLast(1) +
+                                                    last.copy(content = last.content + token)
+                                            }
+                                        }
+                                    } catch (failure: Exception) {
+                                        sendError = failure.message ?: "NOVA AI request failed."
+                                        if (chatMessages.lastOrNull()?.let { it.role == "assistant" && it.content.isBlank() } == true) {
+                                            chatMessages = chatMessages.dropLast(1)
+                                        }
+                                    } finally {
+                                        sending = false
+                                    }
+                                }
+                            }
+                        },
+                    ) {
+                        if (sending) {
+                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Rounded.Send, contentDescription = "Send message")
+                        }
+                    }
                 },
                 shape = RoundedCornerShape(24.dp),
                 singleLine = true,
             )
             Text(
-                text = "LOCAL MODEL NOT CONNECTED",
-                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 24.dp),
+                text = if (gatewayUrl.isBlank()) "ONLINE GATEWAY NOT DEPLOYED" else "NOVA ONLINE",
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 24.dp, top = 8.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.2.sp,
