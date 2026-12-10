@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Native Android 12+ launch surface; the launcher mark is reused so
+         there is no separate logo-intro animation or duplicated branding. -->
+    <style name="Theme.BitChord" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">#FF05060A</item>
+        <item name="android:windowSplashScreenBackground">#FF05060A</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenAnimationDuration">500</item>
+        <item name="android:postSplashScreenTheme">@style/Theme.BitChord</item>
+    </style>
+</resources>
