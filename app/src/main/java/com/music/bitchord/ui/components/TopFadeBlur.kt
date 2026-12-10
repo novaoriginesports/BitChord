@@ -82,6 +82,11 @@ fun TopFadeBlur(
     pageColor: Color,
     modifier: Modifier = Modifier,
 ) {
+    // Keep the top scroll-edge blur consistent with TopBarBlur and the bottom bar:
+    // when dynamic blur is reduced, do not run a live Haze effect during scrolling.
+    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
+    if (reduceDynamicBlur) return
+
     Box(
         modifier = modifier
             .fillMaxWidth()
