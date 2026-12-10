@@ -171,6 +171,7 @@ import com.music.bitchord.data.sources.DeviceCodecs
 import com.music.bitchord.data.settings.AudioQuality
 import com.music.bitchord.data.settings.DownloadQuality
 import com.music.bitchord.data.settings.ThemeMode
+import com.music.bitchord.data.settings.AppPalette
 import com.music.bitchord.data.settings.AppFont
 import com.music.bitchord.data.settings.PlayerTheme
 import com.music.bitchord.data.stats.Backup
@@ -272,6 +273,7 @@ fun SettingsScreen(
     val translationLanguage by AppSettings.translationLanguage.collectAsStateWithLifecycle()
     val theme by AppSettings.themeMode.collectAsStateWithLifecycle()
     val appFont by AppSettings.appFont.collectAsStateWithLifecycle()
+    val appPalette by AppSettings.appPalette.collectAsStateWithLifecycle()
     val sessionId by AppSettings.audioSessionId.collectAsStateWithLifecycle()
     val outputPcmMode by AppSettings.outputPcmMode.collectAsStateWithLifecycle()
     val preferUsbDac by AppSettings.preferUsbDac.collectAsStateWithLifecycle()
@@ -1124,6 +1126,16 @@ fun SettingsScreen(
                     selectedIndex = ThemeMode.entries.indexOf(theme),
                     onSelect = { AppSettings.setThemeMode(ThemeMode.entries[it]) },
                     modifier = Modifier.padding(start = ROW_INSET, end = ROW_INSET, bottom = 14.dp),
+                )
+            }
+            val paletteTitle = stringResource(R.string.colour_palette)
+            row(paletteTitle, "palette", "colours", "colors", "accent", "theme colours") {
+                SettingsRow(
+                    icon = Icons.Rounded.Palette,
+                    title = paletteTitle,
+                    subtitle = appPalette.description,
+                    value = appPalette.label,
+                    onClick = { onOpenChoice(SettingsChoiceKind.PALETTE) },
                 )
             }
             val fontTitle = stringResource(R.string.font)
@@ -3083,6 +3095,7 @@ enum class SettingsChoiceKind(@param:StringRes val title: Int) {
     AUTOMIX_PERFORMANCE(R.string.automix_performance),
     BIT_PERFECT(R.string.bit_perfect_output),
     FONT(R.string.font),
+    PALETTE(R.string.colour_palette),
 }
 
 /** The main page's list of categories: a glyph and a name each, and a chevron into it. */
@@ -3212,6 +3225,19 @@ fun SettingsChoicePage(
                     footer = stringResource(R.string.font_footer),
                 ) { font ->
                     AppSettings.setAppFont(font)
+                    onChosen()
+                }
+            }
+            SettingsChoiceKind.PALETTE -> {
+                val selected by AppSettings.appPalette.collectAsStateWithLifecycle()
+                ChoiceGroup(
+                    options = AppPalette.entries.toList(),
+                    selected = selected,
+                    label = { it.label },
+                    detail = { it.description },
+                    footer = "Choose a colour palette for the entire NOVA interface. Your choice is saved automatically.",
+                ) { palette ->
+                    AppSettings.setAppPalette(palette)
                     onChosen()
                 }
             }
