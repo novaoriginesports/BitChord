@@ -2,6 +2,6 @@
 <resources>
     <!-- NOVA forest launch surface; Compose owns the in-app theme. -->
     <style name="Theme.BitChord" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowBackground">#FF0F1F17</item>
+        <item name="android:windowBackground">#FF05060A</item>
     </style>
 </resources>
