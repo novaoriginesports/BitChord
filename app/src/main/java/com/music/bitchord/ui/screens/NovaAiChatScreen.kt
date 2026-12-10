@@ -354,12 +354,15 @@ fun NovaAiChatScreen(
                         onClick = {
                             val userText = prompt.trim()
                             if (userText.isNotEmpty()) {
-                                prompt = ""
-                                sendError = null
-                                val history = chatMessages + NovaAiMessage("user", userText)
-                                chatMessages = history + NovaAiMessage("assistant", "")
-                                sending = true
-                                downloadScope.launch {
+                                if (userText.length > 16_000) {
+                                    sendError = "Message is too long. Keep it under 16,000 characters."
+                                } else {
+                                    prompt = ""
+                                    sendError = null
+                                    val history = (chatMessages + NovaAiMessage("user", userText)).takeLast(40)
+                                    chatMessages = history + NovaAiMessage("assistant", "")
+                                    sending = true
+                                    downloadScope.launch {
                                     try {
                                         onlineSource.streamReply(history).collect { token ->
                                             val last = chatMessages.lastOrNull()
@@ -377,6 +380,7 @@ fun NovaAiChatScreen(
                                         }
                                     } finally {
                                         sending = false
+                                    }
                                     }
                                 }
                             }
