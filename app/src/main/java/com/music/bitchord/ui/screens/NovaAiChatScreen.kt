@@ -206,9 +206,9 @@ fun NovaAiChatScreen(
                         modifier = Modifier.padding(top = 2.dp),
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("Private, on-device AI", fontWeight = FontWeight.SemiBold)
+                        Text("NOVA AI modes", fontWeight = FontWeight.SemiBold)
                         Text(
-                            "NOVA can use its online gateway when configured. Offline chat will activate after the on-device inference runtime is integrated.",
+                            "Online chat uses NOVA gateway when deployed. Offline model download is available, but local answering still needs the native inference runtime.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -250,7 +250,7 @@ fun NovaAiChatScreen(
                         }
                         is NovaModelDownloadState.Ready -> {
                             Text(
-                                "Model downloaded and SHA-256 verified.",
+                                "Model file downloaded and SHA-256 verified. Offline chat runtime is not connected yet.",
                                 color = Color(0xFF65C98B),
                                 style = MaterialTheme.typography.bodySmall,
                             )
@@ -286,7 +286,7 @@ fun NovaAiChatScreen(
                     ) {
                         Text(
                             when {
-                                isModelReady -> "Model downloaded"
+                                isModelReady -> "Model file verified • runtime pending"
                                 downloadState is NovaModelDownloadState.Failed -> "Retry model download"
                                 else -> "Download AI model • 491 MB"
                             },
