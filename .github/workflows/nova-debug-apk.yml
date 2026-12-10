@@ -5,6 +5,11 @@ on:
     branches: [nova-music-branding, nova-beast-ui]
   workflow_dispatch:
 
+# Keep release uploads serialized: every run publishes to the same nova-latest tag.
+concurrency:
+  group: nova-android-apks-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -29,7 +34,18 @@ jobs:
       - name: Build installable NOVA debug and optimized benchmark APKs
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleProdDebug assembleProdBenchmark
+          # Maven Central can briefly rate-limit dependency downloads (HTTP 429).
+          # Retry the same build so transient repository throttling does not fail an APK run.
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon assembleProdDebug assembleProdBenchmark; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle build attempt $attempt failed; retrying after 30 seconds..."
+              sleep 30
+            fi
+          done
+          exit 1
 
       - name: Upload NOVA debug APK artifact
         uses: actions/upload-artifact@v4
