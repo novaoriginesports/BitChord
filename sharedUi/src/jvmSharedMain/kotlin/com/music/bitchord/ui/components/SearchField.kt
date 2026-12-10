@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -83,20 +84,21 @@ fun SearchField(
                 } else {
                     // Fixed height prevents the row from growing when text is entered
                     Modifier
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .height(56.dp)
+                        .shadow(7.dp, RoundedCornerShape(19.dp), clip = false)
+                        .clip(RoundedCornerShape(19.dp))
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color(0xFF26364D).copy(alpha = 0.72f),
-                                    Color(0xFF111722).copy(alpha = 0.94f)
+                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f),
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
                                 )
                             )
                         )
                         .border(
-                            width = 1.dp,
-                            color = Color.White.copy(alpha = 0.16f),
-                            shape = RoundedCornerShape(16.dp)
+                            width = 1.2.dp,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                            shape = RoundedCornerShape(19.dp)
                         )
                 },
             )
