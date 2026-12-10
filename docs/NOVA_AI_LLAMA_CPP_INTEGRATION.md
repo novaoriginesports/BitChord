@@ -57,3 +57,16 @@ Reference: https://github.com/ggml-org/llama.cpp/tree/master/examples/llama.andr
 The app-facing contract has therefore been updated to stream text chunks through `NovaChatEngine.streamReply()`. The unavailable implementation throws a clear error rather than returning fake text. The actual llama.cpp binding, model manager, and UI collection are still pending.
 
 For the first integration, target `arm64-v8a` first because that is the practical phone ABI. Keep other existing app ABIs buildable without the optional AI engine, or add them only after their native artifacts are verified. Upstream's current Android build guide documents a portable NDK build with `GGML_NATIVE=OFF`, `GGML_OPENMP=OFF`, `GGML_LLAMAFILE=OFF`, and `LLAMA_OPENSSL=OFF`.
+
+## Verified model download foundation
+
+`NovaModelDownloadManager` now provides the storage/download boundary:
+
+- Downloads only from HTTPS URLs into the app-private `filesDir/nova-ai/models` directory.
+- Requires an explicit artifact ID, exact expected byte count, SHA-256 digest, and license label; no unverified model URL or checksum is embedded in the app.
+- Checks free storage before downloading, rejects unexpected response sizes, and verifies the final SHA-256 before exposing the GGUF file.
+- Writes to a temporary `.part` file and only renames it to the final model path after verification.
+- Exposes a `StateFlow` for idle, byte progress, ready, and failed states. Coroutine cancellation removes the partial file.
+- Validates model IDs to prevent path traversal and refuses non-HTTPS URLs.
+
+This is a download/storage component only. It does not prove that a model is licensed for redistribution, compatible with llama.cpp, or small enough for a particular handset. The UI must not enable chat until a runtime successfully loads the verified file. A trusted model catalogue with pinned URL, size, checksum, and license review is still required.
