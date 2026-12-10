@@ -1131,7 +1131,7 @@ fun SettingsScreen(
             val paletteTitle = stringResource(R.string.colour_palette)
             row(paletteTitle, "palette", "colours", "colors", "accent", "theme colours") {
                 SettingsRow(
-                    icon = Icons.Rounded.Palette,
+                    icon = SfIcons.Appearance,
                     title = paletteTitle,
                     subtitle = appPalette.description,
                     value = appPalette.label,
