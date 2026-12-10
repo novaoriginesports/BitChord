@@ -1,5 +1,6 @@
 package com.music.bitchord.ai
 
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -13,7 +14,14 @@ interface NovaChatEngine {
 
     suspend fun loadModel(modelPath: String): Result<Unit>
 
-    suspend fun reply(prompt: String): Result<String>
+    /**
+     * Emits generated text chunks as the model produces them.
+     *
+     * Collection cancellation must stop native generation promptly. A runtime
+     * must not buffer an unbounded response or hold the model lock after the
+     * flow is cancelled.
+     */
+    fun streamReply(prompt: String): Flow<String>
 
     suspend fun unloadModel()
 }
@@ -37,8 +45,9 @@ class UnavailableNovaChatEngine : NovaChatEngine {
     override suspend fun loadModel(modelPath: String): Result<Unit> =
         Result.failure(IllegalStateException("The NOVA AI runtime is not installed yet."))
 
-    override suspend fun reply(prompt: String): Result<String> =
-        Result.failure(IllegalStateException("The NOVA AI model is not connected yet."))
+    override fun streamReply(prompt: String): Flow<String> = kotlinx.coroutines.flow.flow {
+        throw IllegalStateException("The NOVA AI model is not connected yet.")
+    }
 
     override suspend fun unloadModel() = Unit
 }
