@@ -445,6 +445,7 @@ object AppSettings {
 
     val playbackSpeed = MutableStateFlow(1.0f)
     val themeMode = MutableStateFlow(ThemeMode.DARK)
+    val appPalette = MutableStateFlow(AppPalette.AMOLED)
     val appFont = MutableStateFlow(AppFont.DEFAULT)
 
     /** Keep playing similar music once the queue runs out. */
@@ -1099,6 +1100,9 @@ object AppSettings {
         themeMode.value = runCatching {
             ThemeMode.valueOf(prefs.getString(KEY_THEME, null) ?: "DARK")
         }.getOrDefault(ThemeMode.DARK)
+        appPalette.value = runCatching {
+            AppPalette.valueOf(prefs.getString(KEY_APP_PALETTE, AppPalette.AMOLED.name) ?: AppPalette.AMOLED.name)
+        }.getOrDefault(AppPalette.AMOLED)
         appFont.value = runCatching {
             AppFont.valueOf(prefs.getString(KEY_APP_FONT, null) ?: AppFont.DEFAULT.name)
         }.getOrDefault(AppFont.DEFAULT)
@@ -1540,6 +1544,11 @@ object AppSettings {
     fun setThemeMode(value: ThemeMode) {
         themeMode.value = value
         prefs.edit().putString(KEY_THEME, value.name).apply()
+    }
+
+    fun setAppPalette(value: AppPalette) {
+        appPalette.value = value
+        prefs.edit().putString(KEY_APP_PALETTE, value.name).apply()
     }
 
     fun setAppFont(value: AppFont) {
@@ -2431,6 +2440,7 @@ object AppSettings {
     private const val KEY_EQ_BANDS = "equalizer_bands"
     private const val KEY_SPEED = "playback_speed"
     private const val KEY_THEME = "theme_mode"
+    private const val KEY_APP_PALETTE = "app_palette"
     private const val KEY_APP_FONT = "app_font"
     private const val KEY_AUTOPLAY = "autoplay"
     private const val KEY_SHUFFLE_ENABLED = "shuffle_enabled"
