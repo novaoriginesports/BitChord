@@ -36,7 +36,9 @@ data class NovaAiMessage(
         require(role in setOf("system", "user", "assistant")) {
             "Unsupported chat role: $role"
         }
-        require(content.isNotBlank()) { "Chat message cannot be blank." }
+        // Empty assistant content is a transient streaming placeholder in the UI.
+        // The online client/server reject empty user input before provider calls.
+        require(content.length <= 16_000) { "Chat message is too long." }
     }
 }
 
