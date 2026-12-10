@@ -29,9 +29,14 @@ jobs:
       # GitHub's Ubuntu Android image already provides the SDK. Avoid the
       # setup-android action's deprecated "tools" package installation.
       - name: Install Android platform
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
-          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses
-          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "platforms;android-37"
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses
+          # API 37 may be published on the preview channel on hosted images.
+          "$SDKMANAGER" --channel=3 --install "platform-tools" "platforms;android-37"
+          test -d "${ANDROID_HOME}/platforms/android-37"
 
       - name: Grant Gradle execute permission
         run: chmod +x gradlew
