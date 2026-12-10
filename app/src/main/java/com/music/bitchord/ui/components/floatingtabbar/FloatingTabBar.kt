@@ -86,6 +86,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -984,19 +985,20 @@ private fun SharedTransitionScope.ExpandedTabs(
                                         scaleY = iconScale
                                     }.drawBehind {
                                         if (isSelected) {
-                                            drawCircle(
-                                                brush = Brush.sweepGradient(
-                                                    colors = listOf(
-                                                        Color(0xFF00D5FF),
-                                                        Color(0xFF7B2CFF),
-                                                        Color(0xFFFF3DA8),
-                                                        Color(0xFFFFC247),
-                                                        Color(0xFF00D5FF)
+                                            rotate(degrees = glowAngle, pivot = center) {
+                                                drawCircle(
+                                                    brush = Brush.sweepGradient(
+                                                        listOf(
+                                                            Color(0xFF00D5FF),
+                                                            Color(0xFF7B2CFF),
+                                                            Color(0xFFFF3DA8),
+                                                            Color(0xFFFFC247),
+                                                            Color(0xFF00D5FF)
+                                                        )
                                                     ),
-                                                    startAngle = glowAngle
-                                                ),
-                                                style = Stroke(width = 2.dp.toPx())
-                                            )
+                                                    style = Stroke(width = 2.dp.toPx())
+                                                )
+                                            }
                                         }
                                     }
                                 ) {
