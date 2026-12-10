@@ -47,3 +47,13 @@ The implementation is complete only after:
 - existing playback, background audio, and scrolling remain unaffected.
 
 Until those checks pass, the UI must continue to identify the engine as unavailable rather than pretending chat works.
+
+## Kotlin integration refinement
+
+The current upstream Android documentation now includes a first-party Android Studio binding in `examples/llama.android`. It exposes an `AiChat` facade and collects generated tokens through Kotlin `Flow`. Prefer evaluating this binding before writing a bespoke JNI layer: it may reduce lifecycle, tokenization, and cancellation code that NOVA would otherwise have to maintain.
+
+Reference: https://github.com/ggml-org/llama.cpp/tree/master/examples/llama.android
+
+The app-facing contract has therefore been updated to stream text chunks through `NovaChatEngine.streamReply()`. The unavailable implementation throws a clear error rather than returning fake text. The actual llama.cpp binding, model manager, and UI collection are still pending.
+
+For the first integration, target `arm64-v8a` first because that is the practical phone ABI. Keep other existing app ABIs buildable without the optional AI engine, or add them only after their native artifacts are verified. Upstream's current Android build guide documents a portable NDK build with `GGML_NATIVE=OFF`, `GGML_OPENMP=OFF`, `GGML_LLAMAFILE=OFF`, and `LLAMA_OPENSSL=OFF`.
