@@ -251,9 +251,9 @@ internal fun PlayerScrubber(
             mixPulse = mixPulse,
             transitionWindow = transitionWindow,
             vibrant = ink != null,
-            activeColor = ink?.active ?: Color(0xFFC7CBB8),
-            inactiveColor = ink?.inactive ?: Color(0xFF6B7F67).copy(alpha = 0.42f),
-            markerColor = ink?.marker ?: Color(0xFF6B7F67).copy(alpha = 0.72f),
+            activeColor = ink?.active ?: Color(0xFFF2F2F7),
+            inactiveColor = ink?.inactive ?: Color(0xFF777780).copy(alpha = 0.38f),
+            markerColor = ink?.marker ?: Color(0xFFE5E5EA).copy(alpha = 0.78f),
         )
         Box(
             modifier = Modifier
