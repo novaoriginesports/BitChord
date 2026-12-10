@@ -10,6 +10,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,6 +70,7 @@ fun NovaAiChatScreen(
     val downloadManager = remember(context) { NovaModelDownloadManager(context) }
     val downloadState by downloadManager.state.collectAsState()
     val downloadScope = rememberCoroutineScope()
+    var downloadJob by remember { mutableStateOf<Job?>(null) }
     val isDownloading = downloadState is NovaModelDownloadState.Downloading
     val isModelReady = downloadState is NovaModelDownloadState.Ready
     LaunchedEffect(downloadManager) {
@@ -252,8 +254,12 @@ fun NovaAiChatScreen(
                     }
                     Button(
                         onClick = {
-                            downloadScope.launch {
-                                downloadManager.download(NovaAiModelCatalog.qwen25_05bInstructQ4Km)
+                            downloadJob = downloadScope.launch {
+                                try {
+                                    downloadManager.download(NovaAiModelCatalog.qwen25_05bInstructQ4Km)
+                                } finally {
+                                    downloadJob = null
+                                }
                             }
                         },
                         enabled = !isDownloading && !isModelReady,
@@ -262,13 +268,21 @@ fun NovaAiChatScreen(
                     ) {
                         Text(
                             when {
-                                isDownloading -> "Downloading model…"
                                 isModelReady -> "Model downloaded"
+                                downloadState is NovaModelDownloadState.Failed -> "Retry model download"
                                 else -> "Download AI model • 491 MB"
                             },
                             color = Color(0xFF17121F),
                             fontWeight = FontWeight.SemiBold,
                         )
+                    }
+                    if (isDownloading) {
+                        androidx.compose.material3.OutlinedButton(
+                            onClick = { downloadJob?.cancel() },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text("Cancel download")
+                        }
                     }
                 }
             }
