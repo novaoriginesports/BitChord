@@ -29,16 +29,11 @@ class NovaModelDownloadManager(context: Context) {
 
     suspend fun download(model: NovaModelArtifact): Result<File> = withContext(Dispatchers.IO) {
         var connection: HttpURLConnection? = null
+        val validationError = validateNovaModelArtifact(model)
+        if (validationError != null) {
+            return@withContext Result.failure(IllegalArgumentException(validationError))
+        }
         val safeId = model.id
-        if (!safeId.matches(Regex("[A-Za-z0-9._-]{1,80}"))) {
-            return@withContext Result.failure(IllegalArgumentException("Invalid model identifier."))
-        }
-        if (!model.url.startsWith("https://", ignoreCase = true)) {
-            return@withContext Result.failure(IllegalArgumentException("Model downloads require HTTPS."))
-        }
-        if (model.expectedBytes <= 0L || !model.sha256.matches(Regex("[a-fA-F0-9]{64}"))) {
-            return@withContext Result.failure(IllegalArgumentException("A valid model size and SHA-256 checksum are required."))
-        }
 
         val destination = File(modelDirectory, "$safeId.gguf")
         val partial = File(modelDirectory, "$safeId.gguf.part")
@@ -198,4 +193,24 @@ sealed interface NovaModelDownloadState {
     data class Downloading(val receivedBytes: Long, val totalBytes: Long) : NovaModelDownloadState
     data class Ready(val file: File) : NovaModelDownloadState
     data class Failed(val reason: String) : NovaModelDownloadState
+}
+
+
+/** Pure metadata validation, kept separate so security rules can be unit-tested. */
+internal fun validateNovaModelArtifact(model: NovaModelArtifact): String? {
+    if (!model.id.matches(Regex("[A-Za-z0-9._-]{1,80}"))) {
+        return "Invalid model identifier."
+    }
+    val parsedUrl = runCatching { URL(model.url) }.getOrNull()
+    if (parsedUrl == null ||
+        !parsedUrl.protocol.equals("https", ignoreCase = true) ||
+        parsedUrl.host.isNullOrBlank() ||
+        parsedUrl.userInfo != null
+    ) {
+        return "Model downloads require a valid HTTPS URL without embedded credentials."
+    }
+    if (model.expectedBytes <= 0L || !model.sha256.matches(Regex("[a-fA-F0-9]{64}"))) {
+        return "A valid model size and SHA-256 checksum are required."
+    }
+    return null
 }
