@@ -6,6 +6,7 @@ import com.music.bitchord.ai.NovaModelDownloadManager
 import com.music.bitchord.ai.NovaModelDownloadState
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -70,6 +71,9 @@ fun NovaAiChatScreen(
     val downloadScope = rememberCoroutineScope()
     val isDownloading = downloadState is NovaModelDownloadState.Downloading
     val isModelReady = downloadState is NovaModelDownloadState.Ready
+    LaunchedEffect(downloadManager) {
+        downloadManager.refreshInstalledModel(NovaAiModelCatalog.qwen25_05bInstructQ4Km)
+    }
     val background = MaterialTheme.colorScheme.background
     val accent = Color(0xFFB89AFF)
 
