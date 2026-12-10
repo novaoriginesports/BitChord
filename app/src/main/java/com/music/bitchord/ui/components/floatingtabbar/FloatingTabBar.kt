@@ -54,6 +54,11 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -78,6 +83,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -939,6 +948,18 @@ private fun SharedTransitionScope.ExpandedTabs(
                 ) {
                     tabs.forEach { tab ->
                         val isSelected = tab.key == selectedTabKey
+                        // The selected tab gets a lightweight rainbow halo. The
+                        // gradient rotates only while selected; no blur layer is used.
+                        val glowTransition = rememberInfiniteTransition(label = "novaNavGlow")
+                        val glowAngle by glowTransition.animateFloat(
+                            initialValue = 0f,
+                            targetValue = 360f,
+                            animationSpec = infiniteRepeatable(
+                                animation = tween(durationMillis = 2600, easing = LinearEasing),
+                                repeatMode = RepeatMode.Restart
+                            ),
+                            label = "novaNavGlowAngle"
+                        )
                         val iconScale by animateFloatAsState(
                             targetValue = if (isSelected) 1.08f else 1f,
                             animationSpec = selectionSpec,
@@ -961,6 +982,22 @@ private fun SharedTransitionScope.ExpandedTabs(
                                     }).graphicsLayer {
                                         scaleX = iconScale
                                         scaleY = iconScale
+                                    }.drawBehind {
+                                        if (isSelected) {
+                                            drawCircle(
+                                                brush = Brush.sweepGradient(
+                                                    colors = listOf(
+                                                        Color(0xFF00D5FF),
+                                                        Color(0xFF7B2CFF),
+                                                        Color(0xFFFF3DA8),
+                                                        Color(0xFFFFC247),
+                                                        Color(0xFF00D5FF)
+                                                    ),
+                                                    startAngle = glowAngle
+                                                ),
+                                                style = Stroke(width = 2.dp.toPx())
+                                            )
+                                        }
                                     }
                                 ) {
                                     tab.icon()
