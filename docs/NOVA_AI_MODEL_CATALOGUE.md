@@ -1,18 +1,19 @@
 # NOVA AI — Initial GGUF Model Selection
 
 Date: 2026-12-11
-Status: candidate selected; download remains disabled until SHA-256 is independently verified.
+Status: candidate selected; artifact size and SHA-256 verified from the Hugging Face file page.
 
 ## Selected candidate
 
 - Model repository: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
 - Base model: Qwen/Qwen2.5-0.5B-Instruct
 - Artifact: `qwen2.5-0.5b-instruct-q4_k_m.gguf`
-- Exact reported file size: 491,400,032 bytes (about 469 MiB)
+- Exact file size: 491,400,032 bytes (about 469 MiB)
+- SHA-256: `74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db`
+- File commit: `6dd44a1fb35d11b5d1b28902876ce3cc9e882d0e`
 - Repository license metadata: Apache-2.0
 - Repository access: public / ungated
 - Parameter count: 0.5B class (repository reports 630,167,424 total parameters)
-- Repository revision observed: `9217f5db79a29953eb74d5343926648285ec7e67`
 
 ## Why this is the first candidate
 
@@ -20,15 +21,17 @@ A 0.5B model is a conservative starting point for a 6 GB RAM Android phone. Q4_K
 
 The model card describes multilingual support across 29+ languages, but its explicit language tags are not a guarantee of strong Hindi performance. NOVA must run Hindi and Hinglish prompt tests on the target handset before calling the experience good.
 
-## Download URL
+## Pinned download URL
 
-`https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf`
+`https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/6dd44a1fb35d11b5d1b28902876ce3cc9e882d0e/qwen2.5-0.5b-instruct-q4_k_m.gguf`
 
-Pinning the repository revision prevents a moving `main` branch from silently changing the selected artifact.
+The file's last-commit identifier is pinned so a moving `main` branch cannot silently change the selected artifact.
 
-## Integrity gate — do not skip
+## Integrity
 
-The file listing exposed a 40-character repository object identifier, not a verified 64-character SHA-256 digest suitable for `NovaModelDownloadManager`. Therefore **no checksum is fabricated or inserted**. Before enabling download, retrieve the LFS SHA-256 for this exact file/revision from trusted Hugging Face file metadata, verify it independently, and store that 64-hex digest in the model catalogue. Until then, do not instantiate `NovaModelArtifact` or show a Download button for this candidate.
+The SHA-256 above is the 64-character digest displayed in the Hugging Face Xet pointer details for this exact file. The file tree independently reports 491,400,032 bytes and the file's last commit. The 40-character Xet hash is a different identifier and must not be used as the SHA-256 checksum.
+
+The downloader must compare both the exact byte count and SHA-256 before reporting Ready. A failed or cancelled download must never be treated as a valid model.
 
 ## License and cost
 
@@ -36,15 +39,14 @@ The repository advertises Apache-2.0. This is a free-to-download model candidate
 
 ## Acceptance tests before release
 
-1. Verify the exact 64-character LFS SHA-256 and byte count for the pinned file.
-2. Download over HTTPS and confirm the manager reports Ready only after digest verification.
-3. Load it using the final llama.cpp runtime on the actual 6 GB handset.
-4. Measure peak RAM, load time, generation speed, heat and battery use.
-5. Test Hindi, Hinglish, English, music discovery questions and long chat sessions.
-6. Keep local chat disabled gracefully if memory allocation fails; never affect playback.
+1. Download the pinned artifact over HTTPS and confirm exact byte count and SHA-256.
+2. Load it using the final llama.cpp runtime on the actual 6 GB handset.
+3. Measure peak RAM, load time, generation speed, heat and battery use.
+4. Test Hindi, Hinglish, English, music discovery questions and long chat sessions.
+5. Keep local chat disabled gracefully if memory allocation fails; never affect playback.
 
 ## Sources
 
-- Model card: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
-- Exact file listing: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/9217f5db79a29953eb74d5343926648285ec7e67
+- Exact Hugging Face file page and Xet pointer details: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/blob/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
+- Exact file tree: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/tree/main
 - Upstream model family: https://github.com/QwenLM/Qwen2.5
