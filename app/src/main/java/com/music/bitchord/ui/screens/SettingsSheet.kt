@@ -1,6 +1,7 @@
 package com.music.bitchord.ui.screens
 
 import com.music.bitchord.ui.icons.SfIcons
+import com.music.bitchord.data.settings.AppPalette
 import com.music.bitchord.wear.WatchInstaller
 import android.content.Context
 import androidx.annotation.StringRes
@@ -1133,7 +1134,7 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = SfIcons.Appearance,
                     title = paletteTitle,
-                    subtitle = appPalette.description,
+                    subtitle = appPalette.subtitle,
                     value = appPalette.label,
                     onClick = { onOpenChoice(SettingsChoiceKind.PALETTE) },
                 )
@@ -3234,7 +3235,7 @@ fun SettingsChoicePage(
                     options = AppPalette.entries.toList(),
                     selected = selected,
                     label = { it.label },
-                    detail = { it.description },
+                    detail = { it.subtitle },
                     footer = "Choose a colour palette for the entire NOVA interface. Your choice is saved automatically.",
                 ) { palette ->
                     AppSettings.setAppPalette(palette)
