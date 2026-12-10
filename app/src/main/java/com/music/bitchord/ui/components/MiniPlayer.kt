@@ -82,7 +82,7 @@ import kotlin.math.sqrt
  * The transport buttons' touch target. Material's default 48dp is what a bar
  * this slim is really made of, so it sets the height on its own.
  */
-private val NOVA_FOREST = Color(0xFF1D1D1F)
+private val NOVA_FOREST = Color(0xFF08080A)
 private val NOVA_SAGE = Color(0xFF8E8E93)
 private val NOVA_IVORY = Color(0xFFF5F5F7)
 
@@ -417,7 +417,7 @@ fun MiniPlayer(
                     )
                 },
             )
-            .border(0.9.dp, Color(0xFF007AFF).copy(alpha = 0.38f), shape)
+            .border(0.9.dp, Color.White.copy(alpha = 0.13f), shape)
             // Deliberately silent: the whole bar is the target, so it catches
             // stray taps meant for the page behind it, and the sheet rising is
             // its own confirmation. The glyphs on it still buzz.
