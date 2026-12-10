@@ -1,4 +1,4 @@
-name: NOVA MUSIC Android Debug APK
+name: NOVA MUSIC Android APKs
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build installable NOVA production-flavor debug APK
+      - name: Build installable NOVA debug and optimized benchmark APKs
         run: |
           chmod +x ./gradlew
           ./gradlew --no-daemon assembleProdDebug assembleProdBenchmark
@@ -45,13 +45,16 @@ jobs:
           path: app/build/outputs/apk/prod/benchmark/*.apk
           if-no-files-found: error
 
-      - name: Publish direct APK download
+      - name: Publish direct APK downloads
         uses: softprops/action-gh-release@v2
         with:
           tag_name: nova-latest
-          name: NOVA. Latest APK
-          body: Latest installable NOVA. Android APK. This is a production-flavor debug-signed build for testing.
+          name: NOVA MUSIC — Latest APKs
+          body: |
+            Recommended for everyday performance testing: **ARM64 Benchmark APK** (R8 optimized, release-like build).
+            Debug APK is included only for development diagnostics and is not the recommended performance build.
+            Benchmark package ID: com.nova.music.benchmark (installs alongside the regular NOVA app).
           make_latest: true
           files: |
-            app/build/outputs/apk/prod/debug/*.apk
             app/build/outputs/apk/prod/benchmark/*.apk
+            app/build/outputs/apk/prod/debug/*.apk
