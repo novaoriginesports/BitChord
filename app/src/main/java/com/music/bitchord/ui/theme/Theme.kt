@@ -9,6 +9,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.TextStyle
@@ -197,11 +198,14 @@ fun BitChordTheme(
             onSecondary = Color.Black,
             tertiary = tertiary,
             onTertiary = Color.White,
-            background = Color(0xFFF5F5F7),
-            onBackground = Color(0xFF1D1D1F),
-            surface = Color.White,
-            onSurface = Color(0xFF1D1D1F),
-            surfaceVariant = Color(0xFFE5E5EA),
+            // Keep each selected palette recognisable in Light mode too:
+            // its dark base is softly lifted into readable paper-like surfaces,
+            // while the palette's own primary/secondary/tertiary remain intact.
+            background = lerp(Color(0xFFF5F5F7), Color(palette.background), 0.10f),
+            onBackground = Color(0xFF17171A),
+            surface = lerp(Color.White, Color(palette.surface), 0.07f),
+            onSurface = Color(0xFF17171A),
+            surfaceVariant = lerp(Color(0xFFE9E9ED), Color(palette.surfaceVariant), 0.16f),
             onSurfaceVariant = Color(0xFF3A3A3C),
             outline = secondary.copy(alpha = 0.55f),
         )
