@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.flow.collect
@@ -209,7 +210,7 @@ fun NovaAiChatScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text("Private, on-device AI", fontWeight = FontWeight.SemiBold)
                         Text(
-                            "The chat interface is ready for its local model. The AI engine is not connected yet, so messages are not sent or answered.",
+                            "NOVA can use its online gateway when configured. Offline chat will activate after the on-device inference runtime is integrated.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -369,6 +370,8 @@ fun NovaAiChatScreen(
                                                     last.copy(content = last.content + token)
                                             }
                                         }
+                                    } catch (cancelled: CancellationException) {
+                                        throw cancelled
                                     } catch (failure: Exception) {
                                         sendError = failure.message ?: "NOVA AI request failed."
                                         if (chatMessages.lastOrNull()?.let { it.role == "assistant" && it.content.isBlank() } == true) {
