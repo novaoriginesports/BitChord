@@ -2,13 +2,14 @@ package com.music.bitchord.ai
 
 import io.ktor.client.HttpClient
 import io.ktor.client.request.accept
-import io.ktor.client.request.contentType
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.HttpHeaders
 import io.ktor.utils.io.readUTF8Line
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -66,7 +67,7 @@ class NovaOnlineGatewaySource(
 
         withTimeout(REQUEST_TIMEOUT_MS) {
             val response = client.post("${gatewayBaseUrl.trimEnd('/')}/v1/chat/completions") {
-                contentType(ContentType.Application.Json)
+                header(HttpHeaders.ContentType, ContentType.Application.Json.toString())
                 accept(ContentType.Text.EventStream)
                 setBody(payload)
             }
