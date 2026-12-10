@@ -1,19 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="1024"
-    android:viewportHeight="1024">
-    <!-- NOVA glass-drop mascot, inspired by the user's selected blue icon. -->
-    <path
-        android:fillColor="#DDF5FFFF"
-        android:strokeColor="#BFFFFFFF"
-        android:strokeWidth="22"
-        android:pathData="M512,150 C475,226 296,415 296,592 C296,735 389,835 512,835 C635,835 728,735 728,592 C728,415 549,226 512,150 Z"/>
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M421,562 C392,562 371,592 371,630 C371,668 392,698 421,698 C450,698 471,668 471,630 C471,592 450,562 421,562 Z"/>
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M603,562 C574,562 553,592 553,630 C553,668 574,698 603,698 C632,698 653,668 653,630 C653,592 632,562 603,562 Z"/>
-</vector>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/nova_launcher"
+    android:gravity="fill" />
