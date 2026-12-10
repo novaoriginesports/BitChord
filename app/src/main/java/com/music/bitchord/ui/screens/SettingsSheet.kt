@@ -3236,6 +3236,18 @@ fun SettingsChoicePage(
                     label = { it.label },
                     detail = { it.subtitle },
                     footer = "Choose a colour palette for the entire NOVA interface. Your choice is saved automatically.",
+                    preview = { palette ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            listOf(palette.primary, palette.secondary, palette.tertiary).forEach { colour ->
+                                Box(
+                                    Modifier
+                                        .size(13.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(colour))
+                                )
+                            }
+                        }
+                    },
                 ) { palette ->
                     AppSettings.setAppPalette(palette)
                     onChosen()
@@ -3261,6 +3273,7 @@ internal fun <T> ChoiceGroup(
     enabled: (T) -> Boolean = { true },
     /** Set where the card is one of several on its page rather than the whole of it. */
     header: String? = null,
+    preview: (@Composable (T) -> Unit)? = null,
     onSelect: (T) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -3301,6 +3314,10 @@ internal fun <T> ChoiceGroup(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                }
+                preview?.let {
+                    it(option)
+                    Spacer(Modifier.width(12.dp))
                 }
                 if (option == selected) {
                     Spacer(Modifier.width(12.dp))
