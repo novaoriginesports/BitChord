@@ -134,7 +134,7 @@ fun LibraryScreen(
             contentPadding = contentPadding,
         ) {
             if (showTitle) {
-                item {
+                item(key = "library-title", contentType = "library-title") {
                     Text(
                         text = stringResource(Res.string.library),
                         style = MaterialTheme.typography.displayLarge,
@@ -143,12 +143,12 @@ fun LibraryScreen(
                     )
                 }
             }
-            item(key = "replay") { replay() }
+            item(key = "replay", contentType = "library-replay") { replay() }
             if (links.isNotEmpty()) {
-                item(key = "links") { LibraryLinkList(links = links, onClick = onShelfItemClick) }
+                item(key = "links", contentType = "library-links") { LibraryLinkList(links = links, onClick = onShelfItemClick) }
             }
             if (deviceItems.isNotEmpty()) {
-                item(key = "shelf:$onDevice") {
+                item(key = "shelf:$onDevice", contentType = "library-shelf") {
                     val onDeviceShelf = HomeShelf(title = onDevice, items = deviceItems)
                     LibraryGridShelf(
                         shelf = onDeviceShelf,
@@ -159,7 +159,7 @@ fun LibraryScreen(
                 }
             }
             if (!signedIn) {
-                item(key = "shelf:$PLAYLISTS") {
+                item(key = "shelf:$PLAYLISTS", contentType = "library-shelf") {
                     val emptyPlaylists = HomeShelf(PLAYLISTS, emptyList())
                     PlaylistShelf(
                         shelf = emptyPlaylists,
@@ -170,7 +170,7 @@ fun LibraryScreen(
                         onShowAll = { onShowAll(emptyPlaylists) },
                     )
                 }
-                item {
+                item(key = "library-sign-in", contentType = "library-message") {
                     MessageState(
                         message = stringResource(Res.string.library_sign_in_description),
                         actionLabel = stringResource(Res.string.sign_in),
@@ -181,7 +181,7 @@ fun LibraryScreen(
             }
             when (state) {
                 is UiState.Loading -> librarySkeleton()
-                is UiState.Error -> item {
+                is UiState.Error -> item(contentType = "library-message") {
                     MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
                 }
                 is UiState.Success -> {
@@ -204,7 +204,7 @@ fun LibraryScreen(
                         }
                     }
                     shelves.forEach { shelf ->
-                        item(key = "shelf:${shelf.title}") {
+                        item(key = "shelf:${shelf.title}", contentType = "library-shelf") {
                             if (shelf.title == PLAYLISTS) {
                                 val pinnedFirst = shelf.pinnedFirst(pinnedPlaylists)
                                 PlaylistShelf(
