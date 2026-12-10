@@ -100,3 +100,9 @@ Upstream sources:
 Next engineering gate: build the upstream library in an isolated Android library module/toolchain, verify whether its API-33 requirement can safely be reduced to API 26 (including runtime API usage), then connect an adapter from `InferenceEngine.sendUserPrompt()` to `NovaChatEngine.streamReply()`. If API 26 compatibility cannot be proven, keep the AI feature optional and clearly mark unsupported devices rather than breaking the music app.
 
 No upstream runtime dependency has been added and no actual model inference is enabled by this review.
+
+## Model-host redirect handling
+
+The model downloader now follows a bounded set of standard HTTP redirects manually. This is needed for common model registries that redirect downloads to a separate CDN. Every redirect destination is checked to remain HTTPS; clear-text HTTP downgrade redirects are rejected. Redirect chains are limited to five hops, and intermediate connections are disconnected before following the next URL.
+
+This does not replace checksum verification: the final downloaded bytes must still match the pinned expected size and SHA-256 digest before the file is exposed as ready.
