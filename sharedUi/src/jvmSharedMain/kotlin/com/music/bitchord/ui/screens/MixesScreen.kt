@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -302,7 +303,10 @@ private fun FeatureCarousel(
             contentPadding = PaddingValues(horizontal = PAGE_GUTTER),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            items(items, key = { it.browseId ?: it.title }) { item ->
+            itemsIndexed(
+                items = items,
+                key = { index, item -> "${item.browseId ?: item.videoId ?: item.title}:$index" },
+            ) { _, item ->
                 FeatureCard(
                     item = item,
                     onClick = { onItemClick(item) },
