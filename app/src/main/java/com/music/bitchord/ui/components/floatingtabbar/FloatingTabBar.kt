@@ -983,20 +983,32 @@ private fun SharedTransitionScope.ExpandedTabs(
                                     }).graphicsLayer {
                                         scaleX = iconScale
                                         scaleY = iconScale
-                                    }.drawBehind {
+                                    }.padding(5.dp).drawBehind {
                                         if (isSelected) {
+                                            val spectrum = Brush.sweepGradient(
+                                                listOf(
+                                                    Color(0xFF00D5FF),
+                                                    Color(0xFF7B2CFF),
+                                                    Color(0xFFFF3DA8),
+                                                    Color(0xFFFFC247),
+                                                    Color(0xFF00D5FF)
+                                                )
+                                            )
+                                            // A restrained outer bloom keeps the ring luminous
+                                            // without a costly blur layer or an oversized halo.
+                                            drawCircle(
+                                                brush = spectrum,
+                                                alpha = 0.13f,
+                                                style = Stroke(width = 5.dp.toPx())
+                                            )
+                                            drawCircle(
+                                                color = Color.White.copy(alpha = 0.16f),
+                                                style = Stroke(width = 1.dp.toPx())
+                                            )
                                             rotate(degrees = glowAngle, pivot = center) {
                                                 drawCircle(
-                                                    brush = Brush.sweepGradient(
-                                                        listOf(
-                                                            Color(0xFF00D5FF),
-                                                            Color(0xFF7B2CFF),
-                                                            Color(0xFFFF3DA8),
-                                                            Color(0xFFFFC247),
-                                                            Color(0xFF00D5FF)
-                                                        )
-                                                    ),
-                                                    style = Stroke(width = 2.dp.toPx())
+                                                    brush = spectrum,
+                                                    style = Stroke(width = 2.2.dp.toPx())
                                                 )
                                             }
                                         }
