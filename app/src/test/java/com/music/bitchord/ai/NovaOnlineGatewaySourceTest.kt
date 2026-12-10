@@ -3,7 +3,7 @@ package com.music.bitchord.ai
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
@@ -31,7 +31,7 @@ class NovaOnlineGatewaySourceTest {
     }
 
     @Test
-    fun streamsOpenAiCompatibleServerSentEvents() = runTest {
+    fun streamsOpenAiCompatibleServerSentEvents() = runBlocking {
         server.enqueue(
             MockResponse()
                 .setHeader("Content-Type", "text/event-stream")
