@@ -27,6 +27,34 @@ class NovaModelDownloadManager(context: Context) {
     private val mutableState = MutableStateFlow<NovaModelDownloadState>(NovaModelDownloadState.Idle)
     val state: StateFlow<NovaModelDownloadState> = mutableState
 
+    /**
+     * Restores the Ready state after app/process recreation.
+     *
+     * A file is never trusted merely because it exists: its exact size and
+     * SHA-256 are checked again before the UI can offer it as installed.
+     */
+    suspend fun refreshInstalledModel(model: NovaModelArtifact): File? = withContext(Dispatchers.IO) {
+        val validationError = validateNovaModelArtifact(model)
+        if (validationError != null) {
+            mutableState.value = NovaModelDownloadState.Failed(validationError)
+            return@withContext null
+        }
+        val file = File(modelDirectory, "${model.id}.gguf")
+        val verified = runCatching {
+            file.isFile &&
+                file.length() == model.expectedBytes &&
+                sha256(file).equals(model.sha256, ignoreCase = true)
+        }.getOrDefault(false)
+        if (verified) {
+            mutableState.value = NovaModelDownloadState.Ready(file)
+            file
+        } else {
+            if (file.exists()) file.delete()
+            mutableState.value = NovaModelDownloadState.Idle
+            null
+        }
+    }
+
     suspend fun download(model: NovaModelArtifact): Result<File> = withContext(Dispatchers.IO) {
         var connection: HttpURLConnection? = null
         val validationError = validateNovaModelArtifact(model)
