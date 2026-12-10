@@ -35,6 +35,13 @@ val lastfmSecret: String = (
         ?: ""
     ).trim()
 
+// Public HTTPS NOVA gateway URL; never put provider credentials in the Android app.
+val novaAiGatewayUrl: String = (
+    localProps.getProperty("NOVA_AI_GATEWAY_URL")
+        ?: System.getenv("NOVA_AI_GATEWAY_URL")
+        ?: ""
+    ).trim().trimEnd('/')
+
 /*
  * Where Listen Together's party server lives. Not a credential — it is a public
  * URL, and every device in a party has to be pointed at the same one — but it is
@@ -99,6 +106,7 @@ android {
         // Last.fm credentials are supplied locally and never committed.
         buildConfigField("String", "LASTFM_API_KEY", "\"${lastfmApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "LASTFM_SECRET", "\"${lastfmSecret.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        buildConfigField("String", "NOVA_AI_GATEWAY_URL", "\\\"${novaAiGatewayUrl.replace("\\\\", "\\\\\\\\").replace("\\\"", "\\\\\\\"")}\\\"")
         buildConfigField(
             "String",
             "LISTEN_TOGETHER_SERVER",
