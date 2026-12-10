@@ -1,6 +1,15 @@
 package com.music.bitchord.ui.screens
 
 import androidx.compose.foundation.background
+import com.music.bitchord.ai.NovaAiModelCatalog
+import com.music.bitchord.ai.NovaModelDownloadManager
+import com.music.bitchord.ai.NovaModelDownloadState
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +62,12 @@ fun NovaAiChatScreen(
     modifier: Modifier = Modifier,
 ) {
     var prompt by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
+    val downloadManager = remember(context) { NovaModelDownloadManager(context) }
+    val downloadState by downloadManager.state.collectAsState()
+    val downloadScope = rememberCoroutineScope()
+    val isDownloading = downloadState is NovaModelDownloadState.Downloading
+    val isModelReady = downloadState is NovaModelDownloadState.Ready
     val background = MaterialTheme.colorScheme.background
     val accent = Color(0xFFB89AFF)
 
@@ -169,6 +184,83 @@ fun NovaAiChatScreen(
                             "The chat interface is ready for its local model. The AI engine is not connected yet, so messages are not sent or answered.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                ),
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text("NOVA local model", fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Qwen 2.5 • 0.5B • Q4_K_M • 491 MB",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    when (val state = downloadState) {
+                        is NovaModelDownloadState.Downloading -> {
+                            val progress = (state.receivedBytes.toFloat() / state.totalBytes)
+                                .coerceIn(0f, 1f)
+                            LinearProgressIndicator(
+                                progress = { progress },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Text(
+                                "Downloading ${(progress * 100).toInt()}% • " +
+                                    "${state.receivedBytes / (1024 * 1024)} / " +
+                                    "${state.totalBytes / (1024 * 1024)} MB",
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        }
+                        is NovaModelDownloadState.Ready -> {
+                            Text(
+                                "Model downloaded and SHA-256 verified.",
+                                color = Color(0xFF65C98B),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        is NovaModelDownloadState.Failed -> {
+                            Text(
+                                "Download failed: ${state.reason}",
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        NovaModelDownloadState.Idle -> {
+                            Text(
+                                "Download once to keep the model in NOVA's private storage. Wi-Fi recommended.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    Button(
+                        onClick = {
+                            downloadScope.launch {
+                                downloadManager.download(NovaAiModelCatalog.qwen25_05bInstructQ4Km)
+                            }
+                        },
+                        enabled = !isDownloading && !isModelReady,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = accent),
+                    ) {
+                        Text(
+                            when {
+                                isDownloading -> "Downloading model…"
+                                isModelReady -> "Model downloaded"
+                                else -> "Download AI model • 491 MB"
+                            },
+                            color = Color(0xFF17121F),
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                 }
