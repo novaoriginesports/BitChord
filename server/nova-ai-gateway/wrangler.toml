@@ -1,0 +1,12 @@
+name = "nova-ai-gateway"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[observability]
+enabled = true
+head_sampling_rate = 0.1
+
+# Configure secrets with the hosting provider's secret manager:
+# AI_UPSTREAM_API_KEY (secret)
+# AI_UPSTREAM_URL (secret or variable)
+# AI_UPSTREAM_MODEL (variable)
