@@ -63,11 +63,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Isolated first-pass NOVA AI surface.
- *
- * The inference engine is intentionally not faked: this screen clearly reports
- * that the local model is not connected yet. Wire a NOVAChatEngine before
- * enabling message submission.
+ * NOVA AI chat surface. Online streaming uses the NOVA-managed gateway when a
+ * public HTTPS URL is supplied at build time. The local model download is kept
+ * separate until its native inference runtime is available.
  */
 @Composable
 fun NovaAiChatScreen(
