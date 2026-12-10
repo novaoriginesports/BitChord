@@ -29,7 +29,11 @@ export default {
 
     let input: unknown;
     try {
-      input = await request.json();
+      const rawBody = await request.arrayBuffer();
+      if (rawBody.byteLength > MAX_BODY_BYTES) {
+        return Response.json({ error: "Request too large" }, { status: 413 });
+      }
+      input = JSON.parse(new TextDecoder().decode(rawBody));
     } catch {
       return Response.json({ error: "Invalid JSON" }, { status: 400 });
     }
