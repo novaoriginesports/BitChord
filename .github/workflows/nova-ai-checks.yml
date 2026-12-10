@@ -34,8 +34,11 @@ jobs:
         run: |
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses
-          # API 37 may be published on the preview channel on hosted images.
-          "$SDKMANAGER" --channel=3 --install "platform-tools" "platforms;android-37"
+          # Android publishes API 37 as android-37.0; AGP resolves compileSdk 37
+          # against the legacy android-37 directory name.
+          "$SDKMANAGER" --channel=3 --install "platform-tools" "platforms;android-37.0"
+          test -d "${ANDROID_HOME}/platforms/android-37.0"
+          ln -sfn android-37.0 "${ANDROID_HOME}/platforms/android-37"
           test -d "${ANDROID_HOME}/platforms/android-37"
 
       - name: Grant Gradle execute permission
