@@ -20,12 +20,18 @@ import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppFont
 
 // NOVA MUSIC — Apple Modern palette, adapted as NOVA's own visual system.
-val NovaDeepForest = Color(0xFF1D1D1F) // Primary ink
-val NovaForest = Color(0xFF2C2C2E) // Elevated dark surface
+val NovaDeepForest = Color(0xFF1D1D1F) // Legacy dark ink, retained for existing artwork surfaces
+val NovaForest = Color(0xFF2C2C2E) // Legacy elevated surface, retained for existing artwork surfaces
 val NovaMoss = Color(0xFF8E8E93) // Secondary gray
 val NovaSage = Color(0xFFAAAAAA) // Muted gray
 val NovaMist = Color(0xFFF5F5F7) // Soft white canvas
-val NovaCharcoal = Color(0xFF3A3A3C) // Dark surface variant
+val NovaCharcoal = Color(0xFF3A3A3C) // Legacy dark surface variant
+
+// NOVA AMOLED foundation: true black canvas with restrained charcoal elevation.
+val NovaAmoledBlack = Color(0xFF000000)
+val NovaAmoledSurface = Color(0xFF0A0A0A)
+val NovaAmoledSurfaceVariant = Color(0xFF171717)
+val NovaAmoledOutline = Color(0xFF454545)
 
 // Electric blue is the new NOVA accent; legacy names stay stable for callers.
 val NovaBlue = Color(0xFF007AFF)
@@ -37,16 +43,16 @@ private val DarkColors = darkColorScheme(
     primary = NovaBlue,
     onPrimary = Color.White,
     secondary = NovaSage,
-    onSecondary = NovaDeepForest,
+    onSecondary = NovaAmoledBlack,
     tertiary = NovaBlueGlow,
     onTertiary = Color.White,
-    background = NovaDeepForest,
-    onBackground = NovaMist,
-    surface = NovaForest,
-    onSurface = NovaMist,
-    surfaceVariant = NovaCharcoal,
-    onSurfaceVariant = NovaSage,
-    outline = NovaMoss,
+    background = NovaAmoledBlack,
+    onBackground = Color(0xFFF7F7F7),
+    surface = NovaAmoledSurface,
+    onSurface = Color(0xFFF7F7F7),
+    surfaceVariant = NovaAmoledSurfaceVariant,
+    onSurfaceVariant = Color(0xFFB8B8B8),
+    outline = NovaAmoledOutline,
 )
 
 private val LightColors = lightColorScheme(
