@@ -70,3 +70,33 @@ For the first integration, target `arm64-v8a` first because that is the practica
 - Validates model IDs to prevent path traversal and refuses non-HTTPS URLs.
 
 This is a download/storage component only. It does not prove that a model is licensed for redistribution, compatible with llama.cpp, or small enough for a particular handset. The UI must not enable chat until a runtime successfully loads the verified file. A trusted model catalogue with pinned URL, size, checksum, and license review is still required.
+
+## Upstream binding compatibility review (2026-12-11)
+
+The upstream `examples/llama.android/lib` source was inspected before adding it as a dependency. Its public Kotlin API is:
+
+- `AiChat.getInferenceEngine(context)` creates the inference engine.
+- `InferenceEngine.loadModel(path)` loads a GGUF file.
+- `setSystemPrompt(prompt)` configures the system prompt.
+- `sendUserPrompt(message, predictLength)` returns a Kotlin `Flow<String>`.
+- `cleanUp()` unloads the model and `destroy()` releases the engine.
+
+The current upstream library build has important constraints that do not match this app unchanged:
+
+| Setting | NOVA MUSIC | Upstream Android binding |
+| --- | --- | --- |
+| Minimum Android API | 26 | 33 |
+| CMake | 3.22.1 | 3.31.6 |
+| NDK | App's configured NDK | 29.0.13113456 |
+| ABI filters | armeabi-v7a, arm64-v8a, x86_64 | arm64-v8a, x86_64 |
+
+Upstream sources:
+- https://github.com/ggml-org/llama.cpp/tree/master/examples/llama.android
+- https://github.com/ggml-org/llama.cpp/blob/master/examples/llama.android/lib/build.gradle.kts
+- https://github.com/ggml-org/llama.cpp/blob/master/examples/llama.android/lib/src/main/java/com/arm/aichat/InferenceEngine.kt
+
+**Integration decision:** do not add this library as a direct dependency yet. Doing so unchanged would raise the effective minimum Android version and alter native toolchain/ABI assumptions. Do not silently raise `minSdk`, remove an ABI, or replace the app's existing CMake setup.
+
+Next engineering gate: build the upstream library in an isolated Android library module/toolchain, verify whether its API-33 requirement can safely be reduced to API 26 (including runtime API usage), then connect an adapter from `InferenceEngine.sendUserPrompt()` to `NovaChatEngine.streamReply()`. If API 26 compatibility cannot be proven, keep the AI feature optional and clearly mark unsupported devices rather than breaking the music app.
+
+No upstream runtime dependency has been added and no actual model inference is enabled by this review.
