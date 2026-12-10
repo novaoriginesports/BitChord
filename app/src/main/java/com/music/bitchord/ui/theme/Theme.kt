@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.music.bitchord.R
 import com.music.bitchord.data.settings.AppFont
+import com.music.bitchord.data.settings.AppPalette
 
 // NOVA MUSIC — Apple Modern palette, adapted as NOVA's own visual system.
 val NovaDeepForest = Color(0xFF1D1D1F) // Legacy dark ink, retained for existing artwork surfaces
@@ -166,10 +167,47 @@ private fun Typography.withFamily(family: FontFamily) = Typography(
 fun BitChordTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     font: AppFont = AppFont.DEFAULT,
+    palette: AppPalette = AppPalette.AMOLED,
     content: @Composable () -> Unit,
 ) {
+    val primary = Color(palette.primary)
+    val secondary = Color(palette.secondary)
+    val tertiary = Color(palette.tertiary)
+    val colors = if (darkTheme) {
+        darkColorScheme(
+            primary = primary,
+            onPrimary = Color.White,
+            secondary = secondary,
+            onSecondary = Color.Black,
+            tertiary = tertiary,
+            onTertiary = Color.White,
+            background = Color(palette.background),
+            onBackground = Color(0xFFF7F7F7),
+            surface = Color(palette.surface),
+            onSurface = Color(0xFFF7F7F7),
+            surfaceVariant = Color(palette.surfaceVariant),
+            onSurfaceVariant = Color(0xFFCACACA),
+            outline = Color(palette.secondary).copy(alpha = 0.55f),
+        )
+    } else {
+        lightColorScheme(
+            primary = primary,
+            onPrimary = Color.White,
+            secondary = secondary,
+            onSecondary = Color.Black,
+            tertiary = tertiary,
+            onTertiary = Color.White,
+            background = Color(0xFFF5F5F7),
+            onBackground = Color(0xFF1D1D1F),
+            surface = Color.White,
+            onSurface = Color(0xFF1D1D1F),
+            surfaceVariant = Color(0xFFE5E5EA),
+            onSurfaceVariant = Color(0xFF3A3A3C),
+            outline = secondary.copy(alpha = 0.55f),
+        )
+    }
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = colors,
         typography = when (font) {
             AppFont.DEFAULT -> BitChordTypography
             AppFont.LEGACY -> LegacyTypography
