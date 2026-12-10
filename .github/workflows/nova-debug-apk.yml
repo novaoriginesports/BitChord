@@ -29,13 +29,20 @@ jobs:
       - name: Build installable NOVA production-flavor debug APK
         run: |
           chmod +x ./gradlew
-          ./gradlew --no-daemon assembleProdDebug
+          ./gradlew --no-daemon assembleProdDebug assembleProdBenchmark
 
-      - name: Upload APK artifact
+      - name: Upload NOVA debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: nova-music-prod-debug-apk
           path: app/build/outputs/apk/prod/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload optimized NOVA benchmark APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-music-prod-benchmark-apk
+          path: app/build/outputs/apk/prod/benchmark/*.apk
           if-no-files-found: error
 
       - name: Publish direct APK download
@@ -45,4 +52,6 @@ jobs:
           name: NOVA. Latest APK
           body: Latest installable NOVA. Android APK. This is a production-flavor debug-signed build for testing.
           make_latest: true
-          files: app/build/outputs/apk/prod/debug/*.apk
+          files: |
+            app/build/outputs/apk/prod/debug/*.apk
+            app/build/outputs/apk/prod/benchmark/*.apk
