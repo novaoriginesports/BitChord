@@ -132,6 +132,26 @@ enum class ThemeMode(val label: String) {
     SYSTEM("System"), LIGHT("Light"), DARK("Dark")
 }
 
+/** Curated NOVA interface palettes. Persisted by enum name for stable user selection. */
+enum class AppPalette(
+    val label: String,
+    val subtitle: String,
+    val primary: Int,
+    val secondary: Int,
+    val tertiary: Int,
+    val background: Int,
+    val surface: Int,
+    val surfaceVariant: Int,
+) {
+    AMOLED("AMOLED Black", "Pure black · graphite · NOVA blue", 0xFF007AFF.toInt(), 0xFFAAAAAA.toInt(), 0xFF409CFF.toInt(), 0xFF000000.toInt(), 0xFF0A0A0A.toInt(), 0xFF171717.toInt()),
+    APPLE_MODERN("Apple Modern", "Graphite · silver · electric blue", 0xFF007AFF.toInt(), 0xFFAAAAAA.toInt(), 0xFF409CFF.toInt(), 0xFF000000.toInt(), 0xFF1D1D1F.toInt(), 0xFF2C2C2E.toInt()),
+    EARTHY_MINIMAL("Earthy Minimal", "Forest · sage · sand · terracotta", 0xFF6B7F5B.toInt(), 0xFFD9C9B2.toInt(), 0xFFC96F4F.toInt(), 0xFF101510.toInt(), 0xFF1B241D.toInt(), 0xFF2E3A2F.toInt()),
+    OCEAN_BREEZE("Ocean Breeze", "Ocean blue · sky · aqua", 0xFF3BA7F2.toInt(), 0xFF7FE7D6.toInt(), 0xFF0B3D91.toInt(), 0xFF071522.toInt(), 0xFF0B2235.toInt(), 0xFF123B59.toInt()),
+    VIBRANT_SUNSET("Vibrant Sunset", "Plum · vibrant pink · rose", 0xFFBE5CA9.toInt(), 0xFFD59CC5.toInt(), 0xFF4D3A4D.toInt(), 0xFF1B101A.toInt(), 0xFF2B1A2B.toInt(), 0xFF4D3A4D.toInt()),
+    MIDNIGHT_NEON("Midnight Neon", "Midnight · violet · cyan", 0xFF7C3AED.toInt(), 0xFFA78BFA.toInt(), 0xFF22D3EE.toInt(), 0xFF0F172A.toInt(), 0xFF151F36.toInt(), 0xFF202D49.toInt()),
+    CRIMSON_NOIR("Crimson Noir", "Black · burgundy · white", 0xFF6D001A.toInt(), 0xFFFFFFFF.toInt(), 0xFFB4233F.toInt(), 0xFF000000.toInt(), 0xFF16070B.toInt(), 0xFF2A0B13.toInt()),
+}
+
 /**
  * How the app's SF Pro Display is set. [DEFAULT] draws each weight one cut
  * lighter and spaces it to Apple Music's own screens; [LEGACY] is the cut the
