@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android-checks:
@@ -53,10 +53,26 @@ jobs:
       - name: Assemble NOVA development APK
         run: ./gradlew :app:assembleDevDebug -PnovaArm64Only=true
 
-      - name: Upload NOVA development APK
+      - name: Upload NOVA development APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: nova-music-dev-debug-apk
           path: app/build/outputs/apk/dev/debug/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      # Publish the APK itself as a direct .apk release asset (not just ZIP).
+      # Only push builds on the feature branch are published; PR checks stay private.
+      - name: Publish direct APK release asset
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK="$(find app/build/outputs/apk/dev/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          TAG="nova-ai-arm64-dev-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "NOVA Music ARM64 Development APK ${GITHUB_RUN_NUMBER}" \
+            --notes "Compact ARM64 development build. Not a production-signed release; AI runtime and gateway status must be checked in-app." \
+            --prerelease
