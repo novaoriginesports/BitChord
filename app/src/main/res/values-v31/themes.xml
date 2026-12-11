@@ -7,6 +7,5 @@
         <item name="android:windowSplashScreenBackground">#FF05060A</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="android:windowSplashScreenAnimationDuration">500</item>
-        <item name="android:postSplashScreenTheme">@style/Theme.BitChord</item>
     </style>
 </resources>
