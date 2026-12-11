@@ -1,17 +1,9 @@
 package com.music.bitchord.ui.screens
 
 import androidx.compose.foundation.background
-import com.music.bitchord.ai.NovaAiModelCatalog
-import com.music.bitchord.ai.NovaModelDownloadManager
-import com.music.bitchord.ai.NovaModelDownloadState
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.CancellationException
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -21,6 +13,7 @@ import com.music.bitchord.ai.NovaAiMessage
 import com.music.bitchord.ai.NovaAiChatHistory
 import com.music.bitchord.ai.NovaOnlineGatewaySource
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,12 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Send
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -66,8 +54,7 @@ import androidx.compose.ui.unit.sp
 
 /**
  * NOVA AI chat surface. Online streaming uses the NOVA-managed gateway when a
- * public HTTPS URL is supplied at build time. The local model download is kept
- * separate until its native inference runtime is available.
+ * public HTTPS URL is supplied at build time. Opening chat never downloads a model.
  */
 @Composable
 fun NovaAiChatScreen(
@@ -79,6 +66,7 @@ fun NovaAiChatScreen(
     var chatMessages by remember(context) { mutableStateOf(NovaAiChatHistory.load(context)) }
     var sending by remember { mutableStateOf(false) }
     var sendError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val gatewayUrl = BuildConfig.NOVA_AI_GATEWAY_URL
     val httpClient = remember { HttpClient(OkHttp) }
     val onlineSource = remember(gatewayUrl, httpClient) {
@@ -86,15 +74,6 @@ fun NovaAiChatScreen(
     }
     DisposableEffect(httpClient) {
         onDispose { httpClient.close() }
-    }
-    val downloadManager = remember(context) { NovaModelDownloadManager(context) }
-    val downloadState by downloadManager.state.collectAsState()
-    val downloadScope = rememberCoroutineScope()
-    var downloadJob by remember { mutableStateOf<Job?>(null) }
-    val isDownloading = downloadState is NovaModelDownloadState.Downloading
-    val isModelReady = downloadState is NovaModelDownloadState.Ready
-    LaunchedEffect(downloadManager) {
-        downloadManager.refreshInstalledModel(NovaAiModelCatalog.qwen25_05bInstructQ4Km)
     }
     val background = MaterialTheme.colorScheme.background
     val accent = Color(0xFFB89AFF)
@@ -196,124 +175,6 @@ fun NovaAiChatScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
-                ),
-            ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Icon(
-                        Icons.Rounded.Lock,
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.padding(top = 2.dp),
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text("NOVA AI modes", fontWeight = FontWeight.SemiBold)
-                        Text(
-                            "Online chat uses NOVA gateway when deployed. Offline model download is available, but local answering still needs the native inference runtime.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                ),
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Text("NOVA local model", fontWeight = FontWeight.SemiBold)
-                    Text(
-                        "Qwen 2.5 • 0.5B • Q4_K_M • 491 MB",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    when (val state = downloadState) {
-                        is NovaModelDownloadState.Downloading -> {
-                            val progress = (state.receivedBytes.toFloat() / state.totalBytes)
-                                .coerceIn(0f, 1f)
-                            LinearProgressIndicator(
-                                progress = { progress },
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Text(
-                                "Downloading ${(progress * 100).toInt()}% • " +
-                                    "${state.receivedBytes / (1024 * 1024)} / " +
-                                    "${state.totalBytes / (1024 * 1024)} MB",
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        }
-                        is NovaModelDownloadState.Ready -> {
-                            Text(
-                                "Model file downloaded and SHA-256 verified. Offline chat runtime is not connected yet.",
-                                color = Color(0xFF65C98B),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                        is NovaModelDownloadState.Failed -> {
-                            Text(
-                                "Download failed: ${state.reason}",
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                        NovaModelDownloadState.Idle -> {
-                            Text(
-                                "Download once to keep the model in NOVA's private storage. Wi-Fi recommended.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                    Button(
-                        onClick = {
-                            downloadJob = downloadScope.launch {
-                                try {
-                                    downloadManager.download(NovaAiModelCatalog.qwen25_05bInstructQ4Km)
-                                } finally {
-                                    downloadJob = null
-                                }
-                            }
-                        },
-                        enabled = !isDownloading && !isModelReady,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = accent),
-                    ) {
-                        Text(
-                            when {
-                                isModelReady -> "Model file verified • runtime pending"
-                                downloadState is NovaModelDownloadState.Failed -> "Retry model download"
-                                else -> "Download AI model • 491 MB"
-                            },
-                            color = Color(0xFF17121F),
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
-                    if (isDownloading) {
-                        androidx.compose.material3.OutlinedButton(
-                            onClick = { downloadJob?.cancel() },
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Text("Cancel download")
-                        }
-                    }
                 }
             }
 
