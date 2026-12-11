@@ -48,6 +48,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -72,8 +73,9 @@ fun NovaAiChatScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
     var prompt by rememberSaveable { mutableStateOf("") }
-    var chatMessages by remember { mutableStateOf(listOf<NovaAiMessage>()) }
+    var chatMessages by remember(context) { mutableStateOf(NovaAiChatHistory.load(context)) }
     var sending by remember { mutableStateOf(false) }
     var sendError by remember { mutableStateOf<String?>(null) }
     val gatewayUrl = BuildConfig.NOVA_AI_GATEWAY_URL
@@ -84,7 +86,6 @@ fun NovaAiChatScreen(
     DisposableEffect(httpClient) {
         onDispose { httpClient.close() }
     }
-    val context = LocalContext.current
     val downloadManager = remember(context) { NovaModelDownloadManager(context) }
     val downloadState by downloadManager.state.collectAsState()
     val downloadScope = rememberCoroutineScope()
@@ -134,6 +135,16 @@ fun NovaAiChatScreen(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                if (chatMessages.isNotEmpty()) {
+                    TextButton(
+                        enabled = !sending,
+                        onClick = {
+                            chatMessages = emptyList()
+                            NovaAiChatHistory.clear(context)
+                            sendError = null
+                        },
+                    ) { Text("Clear") }
                 }
                 Box(
                     modifier = Modifier
@@ -361,6 +372,7 @@ fun NovaAiChatScreen(
                                     sendError = null
                                     val history = (chatMessages + NovaAiMessage("user", userText)).takeLast(40)
                                     chatMessages = history + NovaAiMessage("assistant", "")
+                                    NovaAiChatHistory.save(context, history)
                                     sending = true
                                     downloadScope.launch {
                                     try {
@@ -379,6 +391,7 @@ fun NovaAiChatScreen(
                                             chatMessages = chatMessages.dropLast(1)
                                         }
                                     } finally {
+                                        NovaAiChatHistory.save(context, chatMessages)
                                         sending = false
                                     }
                                     }
