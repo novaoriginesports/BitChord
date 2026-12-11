@@ -51,7 +51,7 @@ jobs:
         run: ./gradlew :app:testDevDebugUnitTest
 
       - name: Assemble NOVA development APK
-        run: ./gradlew :app:assembleDevDebug
+        run: ./gradlew :app:assembleDevDebug -PnovaArm64Only=true
 
       - name: Upload NOVA development APK
         uses: actions/upload-artifact@v4
