@@ -80,28 +80,24 @@ fun SearchField(
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val glassMotion = rememberInfiniteTransition(label = "novaSearchGlass")
-    val shimmerAngle by glassMotion.animateFloat(
-        initialValue = -18f,
-        targetValue = 342f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 6200, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "novaSearchShimmer",
-    )
     val palette = MaterialTheme.colorScheme
     val fieldOnSurface = LocalSearchFieldOnSurface.current
+    // The hosted compact field is static; only the standalone glass pill
+    // runs its slow sheen animation.
+    val shimmerAngle by if (fieldOnSurface) {
+        remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    } else {
+        rememberInfiniteTransition(label = "novaSearchGlass").animateFloat(
+            initialValue = -18f,
+            targetValue = 342f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 6200, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "novaSearchShimmer",
+        )
+    }
     val fieldContentColor = if (fieldOnSurface) palette.onSurface else palette.onPrimary
-    val glowPulse by glassMotion.animateFloat(
-        initialValue = 0.72f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1900, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "novaSearchGlow",
-    )
     // Both ways of saying "search this" do the same two things, so they're
     // written once here rather than twice.
     val submit = {
@@ -137,9 +133,9 @@ fun SearchField(
                                     brush = Brush.linearGradient(
                                         colors = listOf(
                                             Color.Transparent,
-                                            Color.White.copy(alpha = 0.04f * glowPulse),
-                                            Color.White.copy(alpha = 0.23f * glowPulse),
-                                            Color.White.copy(alpha = 0.04f * glowPulse),
+                                            Color.White.copy(alpha = 0.04f),
+                                            Color.White.copy(alpha = 0.23f),
+                                            Color.White.copy(alpha = 0.04f),
                                             Color.Transparent,
                                         ),
                                         start = Offset(size.width * 0.18f, 0f),
@@ -156,7 +152,7 @@ fun SearchField(
                         }
                         .border(
                             width = 1.25.dp,
-                            color = fieldContentColor.copy(alpha = 0.38f * glowPulse),
+                            color = fieldContentColor.copy(alpha = 0.38f),
                             shape = RoundedCornerShape(28.dp)
                         )
                 },
