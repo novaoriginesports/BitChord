@@ -4148,12 +4148,23 @@ private fun BitChordApp(
                         // Only worth surfacing where there's room for it and it won't
                         // be mistaken for a per-page action — Home, at rest.
                         if (route == null && detail == null && selectedTab == TAB_HOME) {
-                            IconButton(onClick = { navigator.push(AppRoute.NovaAI) }) {
-                                Icon(
-                                    Icons.Rounded.AutoAwesome,
-                                    contentDescription = "Open NOVA AI",
-                                    tint = MaterialTheme.colorScheme.primary,
-                                )
+                            TextButton(onClick = { navigator.push(AppRoute.NovaAI) }) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.AutoAwesome,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Text(
+                                        text = "NOVA AI Chat",
+                                        color = MaterialTheme.colorScheme.primary,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        maxLines = 1,
+                                    )
+                                }
                             }
                             updateNotice?.let { update ->
                                 IconButton(onClick = { showUpdateDialog = true }) {
