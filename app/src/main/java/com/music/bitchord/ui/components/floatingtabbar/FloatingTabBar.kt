@@ -966,6 +966,9 @@ private fun SharedTransitionScope.ExpandedTabs(
                             animationSpec = selectionSpec,
                             label = "glassTabScale"
                         )
+                        // Read theme colours during composition; drawBehind is a
+                        // draw phase and must only use the captured immutable values.
+                        val paletteColors = MaterialTheme.colorScheme
                         Tab(
                             icon = {
                                 Box(
@@ -987,13 +990,12 @@ private fun SharedTransitionScope.ExpandedTabs(
                                         if (isSelected) {
                                             // The animated spectrum follows the active NOVA palette.
                                             // Changing the palette in Settings recolours the live ring.
-                                            val palette = MaterialTheme.colorScheme
                                             val spectrum = Brush.sweepGradient(
                                                 listOf(
-                                                    palette.primary,
-                                                    palette.tertiary,
-                                                    palette.secondary,
-                                                    palette.primary
+                                                    paletteColors.primary,
+                                                    paletteColors.tertiary,
+                                                    paletteColors.secondary,
+                                                    paletteColors.primary
                                                 )
                                             )
                                             // A restrained outer bloom keeps the ring luminous
