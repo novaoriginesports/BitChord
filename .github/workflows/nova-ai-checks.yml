@@ -44,20 +44,20 @@ jobs:
       - name: Grant Gradle execute permission
         run: chmod +x gradlew
 
-      - name: Compile NOVA development variant
-        run: ./gradlew :app:compileDevDebugKotlin
+      - name: Compile NOVA Music production variant
+        run: ./gradlew :app:compileProdDebugKotlin
 
       - name: Run NOVA AI and app unit tests
-        run: ./gradlew :app:testDevDebugUnitTest
+        run: ./gradlew :app:testProdDebugUnitTest
 
-      - name: Assemble NOVA development APK
-        run: ./gradlew :app:assembleDevDebug -PnovaArm64Only=true
+      - name: Assemble NOVA Music production APK
+        run: ./gradlew :app:assembleProdDebug -PnovaArm64Only=true
 
-      - name: Upload NOVA development APK artifact
+      - name: Upload NOVA Music production APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: nova-music-dev-debug-apk
-          path: app/build/outputs/apk/dev/debug/*.apk
+          name: nova-music-prod-debug-apk
+          path: app/build/outputs/apk/prod/debug/*.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -68,11 +68,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          APK="$(find app/build/outputs/apk/dev/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          APK="$(find app/build/outputs/apk/prod/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$APK"
           TAG="nova-ai-arm64-dev-${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" "$APK" \
             --repo "$GITHUB_REPOSITORY" \
             --title "NOVA Music ARM64 Development APK ${GITHUB_RUN_NUMBER}" \
-            --notes "Compact ARM64 development build. Not a production-signed release; AI runtime and gateway status must be checked in-app." \
+            --notes "Compact ARM64 NOVA Music build. Not a production-signed release; AI runtime and gateway status must be checked in-app." \
             --prerelease
