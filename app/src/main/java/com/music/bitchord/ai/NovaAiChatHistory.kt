@@ -19,23 +19,25 @@ object NovaAiChatHistory {
             .getString(KEY_MESSAGES, null) ?: return emptyList()
         return runCatching {
             val array = JSONArray(raw)
-            buildList {
-                for (index in 0 until array.length()) {
-                    val item = array.optJSONObject(index) ?: continue
-                    val role = item.optString("role")
-                    val content = item.optString("content")
-                    if (role in setOf("user", "assistant") && content.isNotBlank()) {
-                        add(NovaAiMessage(role, content.take(16_000)))
+            val messages = mutableListOf<NovaAiMessage>()
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                val role = item.optString("role")
+                val content = item.optString("content")
+                if (role == "user" || role == "assistant") {
+                    if (content.isNotBlank()) {
+                        messages.add(NovaAiMessage(role, content.take(16_000)))
                     }
                 }
-            }.takeLast(MAX_MESSAGES)
+            }
+            messages.takeLast(MAX_MESSAGES)
         }.getOrDefault(emptyList())
     }
 
     fun save(context: Context, messages: List<NovaAiMessage>) {
         val array = JSONArray()
-        messages.asSequence()
-            .filter { it.role in setOf("user", "assistant") && it.content.isNotBlank() }
+        messages
+            .filter { (it.role == "user" || it.role == "assistant") && it.content.isNotBlank() }
             .takeLast(MAX_MESSAGES)
             .forEach { message ->
                 array.put(
