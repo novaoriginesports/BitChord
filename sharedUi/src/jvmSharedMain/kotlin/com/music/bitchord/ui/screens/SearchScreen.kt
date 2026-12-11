@@ -332,7 +332,7 @@ fun SearchScreen(
                     val isCurrentRow = playingRowMatcher(tracks, currentSong)
                     val topResult = results.data.filterIsInstance<SearchResult.TopTrack>().firstOrNull()
                     if (filter == SearchFilter.ALL && topResult != null) {
-                        item(key = "search:top-result:${topResult.song.videoId}", contentType = "search-top-result") {
+                        item(key = "search:top-result:${topResult.song.videoId}") {
                             SwipeToQueueBox(
                                 onSwipeToQueue = { onSongSwipe(topResult.song) },
                                 modifier = Modifier.fillMaxWidth(),
@@ -348,7 +348,7 @@ fun SearchScreen(
                     }
                     searchSections(results.data, filter).forEach { section ->
                         section.title?.let { title ->
-                            item(key = "search-section:$title", contentType = "search-section-header") {
+                            item(key = "search-section:$title") {
                                 Text(
                                     text = title,
                                     modifier = Modifier.padding(
@@ -369,12 +369,6 @@ fun SearchScreen(
                                     is SearchResult.TopTrack -> "top_${row.song.videoId}_$index"
                                     is SearchResult.Track -> "track_${row.song.videoId}_$index"
                                     is SearchResult.Browse -> "browse_${row.item.browseId}_$index"
-                                }
-                            },
-                            contentType = { _, row ->
-                                when (row) {
-                                    is SearchResult.TopTrack, is SearchResult.Track -> "search-song-row"
-                                    is SearchResult.Browse -> "search-browse-row"
                                 }
                             },
                         ) { index, row ->
@@ -477,11 +471,7 @@ private fun LazyListScope.librarySearchResults(
         } else {
             val tracks = results.data
             val isCurrentRow = playingRowMatcher(tracks, currentSong)
-            itemsIndexed(
-                items = tracks,
-                key = { index, song -> "${if (addons) "addon" else "library"}_${song.videoId}_$index" },
-                contentType = { _, _ -> "search-song-row" },
-            ) { index, song ->
+            itemsIndexed(tracks, key = { index, song -> "${if (addons) "addon" else "library"}_${song.videoId}_$index" }) { index, song ->
                 val blocked = isBlocked(song)
                 SongRow(
                     song = song,
@@ -722,11 +712,6 @@ private fun LazyListScope.searchTypeaheadDropdown(
             is SearchResult.Track -> "ta:track:${result.song.videoId}"
             is SearchResult.Browse -> "ta:browse:${result.item.browseId}"
             is SearchResult.TopTrack -> "ta:top:${result.song.videoId}"
-        }
-    }, contentType = { result ->
-        when (result) {
-            is SearchResult.Track, is SearchResult.TopTrack -> "typeahead-song-row"
-            is SearchResult.Browse -> "typeahead-browse-row"
         }
     }) { result ->
         when (result) {
