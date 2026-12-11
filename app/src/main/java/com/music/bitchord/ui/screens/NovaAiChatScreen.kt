@@ -236,7 +236,7 @@ fun NovaAiChatScreen(
                                     chatMessages = history + NovaAiMessage("assistant", "")
                                     NovaAiChatHistory.save(context, history)
                                     sending = true
-                                    downloadScope.launch {
+                                    scope.launch {
                                     try {
                                         onlineSource.streamReply(history).collect { token ->
                                             val last = chatMessages.lastOrNull()
