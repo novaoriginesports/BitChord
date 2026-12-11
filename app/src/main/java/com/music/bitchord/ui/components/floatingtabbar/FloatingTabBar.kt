@@ -985,20 +985,22 @@ private fun SharedTransitionScope.ExpandedTabs(
                                         scaleY = iconScale
                                     }.padding(5.dp).drawBehind {
                                         if (isSelected) {
+                                            // The animated spectrum follows the active NOVA palette.
+                                            // Changing the palette in Settings recolours the live ring.
+                                            val palette = MaterialTheme.colorScheme
                                             val spectrum = Brush.sweepGradient(
                                                 listOf(
-                                                    Color(0xFF00D5FF),
-                                                    Color(0xFF7B2CFF),
-                                                    Color(0xFFFF3DA8),
-                                                    Color(0xFFFFC247),
-                                                    Color(0xFF00D5FF)
+                                                    palette.primary,
+                                                    palette.tertiary,
+                                                    palette.secondary,
+                                                    palette.primary
                                                 )
                                             )
                                             // A restrained outer bloom keeps the ring luminous
                                             // without a costly blur layer or an oversized halo.
                                             drawCircle(
                                                 brush = spectrum,
-                                                alpha = 0.13f,
+                                                alpha = 0.20f,
                                                 style = Stroke(width = 5.dp.toPx())
                                             )
                                             drawCircle(
