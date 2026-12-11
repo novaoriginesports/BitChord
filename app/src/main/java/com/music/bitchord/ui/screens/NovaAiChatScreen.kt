@@ -18,6 +18,7 @@ import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.flow.collect
 import com.music.bitchord.BuildConfig
 import com.music.bitchord.ai.NovaAiMessage
+import com.music.bitchord.ai.NovaAiChatHistory
 import com.music.bitchord.ai.NovaOnlineGatewaySource
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Arrangement
