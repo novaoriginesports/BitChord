@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -89,6 +90,9 @@ fun SearchField(
         ),
         label = "novaSearchShimmer",
     )
+    val palette = MaterialTheme.colorScheme
+    val fieldOnSurface = LocalSearchFieldOnSurface.current
+    val fieldContentColor = if (fieldOnSurface) palette.onSurface else palette.onPrimary
     val glowPulse by glassMotion.animateFloat(
         initialValue = 0.72f,
         targetValue = 1f,
@@ -108,7 +112,7 @@ fun SearchField(
         modifier = modifier
             .fillMaxWidth()
             .then(
-                if (LocalSearchFieldOnSurface.current) {
+                if (fieldOnSurface) {
                     Modifier.fillMaxHeight()
                 } else {
                     // Fixed height prevents the row from growing when text is entered
@@ -119,10 +123,10 @@ fun SearchField(
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    Color(0xFF09264F),
-                                    Color(0xFF1260A9),
-                                    Color(0xFF398DD5),
-                                    Color(0xFF8CCBFA),
+                                    lerp(palette.primary, Color.Black, 0.22f),
+                                    palette.primary,
+                                    lerp(palette.primary, palette.tertiary, 0.22f),
+                                    lerp(palette.primary, palette.secondary, 0.16f),
                                 )
                             )
                         )
@@ -152,7 +156,7 @@ fun SearchField(
                         }
                         .border(
                             width = 1.25.dp,
-                            color = Color.White.copy(alpha = 0.38f * glowPulse),
+                            color = fieldContentColor.copy(alpha = 0.38f * glowPulse),
                             shape = RoundedCornerShape(28.dp)
                         )
                 },
@@ -170,7 +174,7 @@ fun SearchField(
         Icon(
             Icons.Rounded.Search,
             contentDescription = stringResource(Res.string.search),
-            tint = Color.White.copy(alpha = 0.92f),
+            tint = fieldContentColor.copy(alpha = 0.96f),
             modifier = Modifier
                 .size(32.dp)
                 .clip(CircleShape)
@@ -183,7 +187,7 @@ fun SearchField(
                 Text(
                     text = placeholder,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = Color.White.copy(alpha = 0.82f),
+                    color = fieldContentColor.copy(alpha = 0.82f),
                     // A narrow field (the phone's, beside the account photo)
                     // must cut the hint short, not wrap it out of the pill.
                     maxLines = 1,
@@ -195,9 +199,9 @@ fun SearchField(
                 onValueChange = onQueryChange,
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = Color.White,
+                    color = fieldContentColor,
                 ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                cursorBrush = SolidColor(fieldContentColor),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit() }),
                 modifier = Modifier
@@ -224,7 +228,7 @@ fun SearchField(
                 Icon(
                     Icons.Rounded.Close,
                     contentDescription = stringResource(Res.string.clear_search),
-                    tint = Color.White.copy(alpha = 0.9f),
+                    tint = fieldContentColor.copy(alpha = 0.9f),
                     modifier = Modifier.size(18.dp),
                 )
             }
