@@ -371,7 +371,7 @@ fun SearchScreen(
                                     is SearchResult.Browse -> "browse_${row.item.browseId}_$index"
                                 }
                             },
-                            contentType = { row ->
+                            contentType = { _, row ->
                                 when (row) {
                                     is SearchResult.TopTrack, is SearchResult.Track -> "search-song-row"
                                     is SearchResult.Browse -> "search-browse-row"
@@ -480,7 +480,7 @@ private fun LazyListScope.librarySearchResults(
             itemsIndexed(
                 items = tracks,
                 key = { index, song -> "${if (addons) "addon" else "library"}_${song.videoId}_$index" },
-                contentType = { "search-song-row" },
+                contentType = { _, _ -> "search-song-row" },
             ) { index, song ->
                 val blocked = isBlocked(song)
                 SongRow(
