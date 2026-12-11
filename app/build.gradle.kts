@@ -127,8 +127,15 @@ android {
         abi {
             isEnable = true
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = true
+            // CI can produce a compact phone-only APK for the user's arm64 device.
+            // Normal builds keep all ABI splits and the universal APK.
+            if (providers.gradleProperty("novaArm64Only").orNull == "true") {
+                include("arm64-v8a")
+                isUniversalApk = false
+            } else {
+                include("armeabi-v7a", "arm64-v8a", "x86_64")
+                isUniversalApk = true
+            }
         }
     }
 
