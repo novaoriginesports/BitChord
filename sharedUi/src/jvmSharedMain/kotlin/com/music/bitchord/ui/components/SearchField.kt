@@ -3,6 +3,16 @@ package com.music.bitchord.ui.components
 import com.music.bitchord.sharedui.resources.*
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -69,6 +79,25 @@ fun SearchField(
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+    val glassMotion = rememberInfiniteTransition(label = "novaSearchGlass")
+    val shimmerAngle by glassMotion.animateFloat(
+        initialValue = -18f,
+        targetValue = 342f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 6200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "novaSearchShimmer",
+    )
+    val glowPulse by glassMotion.animateFloat(
+        initialValue = 0.72f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1900, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "novaSearchGlow",
+    )
     // Both ways of saying "search this" do the same two things, so they're
     // written once here rather than twice.
     val submit = {
@@ -85,20 +114,46 @@ fun SearchField(
                     // Fixed height prevents the row from growing when text is entered
                     Modifier
                         .height(56.dp)
-                        .shadow(7.dp, RoundedCornerShape(19.dp), clip = false)
-                        .clip(RoundedCornerShape(19.dp))
+                        .shadow(15.dp, RoundedCornerShape(28.dp), clip = false)
+                        .clip(RoundedCornerShape(28.dp))
                         .background(
                             Brush.verticalGradient(
                                 colors = listOf(
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.78f),
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+                                    Color(0xFF09264F),
+                                    Color(0xFF1260A9),
+                                    Color(0xFF398DD5),
+                                    Color(0xFF8CCBFA),
                                 )
                             )
                         )
+                        .drawBehind {
+                            // A slow travelling specular streak gives the pill its liquid-glass sheen.
+                            rotate(shimmerAngle, pivot = center) {
+                                drawRect(
+                                    brush = Brush.linearGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.White.copy(alpha = 0.04f * glowPulse),
+                                            Color.White.copy(alpha = 0.23f * glowPulse),
+                                            Color.White.copy(alpha = 0.04f * glowPulse),
+                                            Color.Transparent,
+                                        ),
+                                        start = Offset(size.width * 0.18f, 0f),
+                                        end = Offset(size.width * 0.82f, size.height),
+                                    ),
+                                )
+                            }
+                            drawRoundRect(
+                                brush = Brush.verticalGradient(
+                                    listOf(Color.White.copy(alpha = 0.30f), Color.Transparent)
+                                ),
+                                size = size.copy(height = size.height * 0.42f),
+                            )
+                        }
                         .border(
-                            width = 1.2.dp,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
-                            shape = RoundedCornerShape(19.dp)
+                            width = 1.25.dp,
+                            color = Color.White.copy(alpha = 0.38f * glowPulse),
+                            shape = RoundedCornerShape(28.dp)
                         )
                 },
             )
@@ -115,7 +170,7 @@ fun SearchField(
         Icon(
             Icons.Rounded.Search,
             contentDescription = stringResource(Res.string.search),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = Color.White.copy(alpha = 0.92f),
             modifier = Modifier
                 .size(32.dp)
                 .clip(CircleShape)
@@ -128,7 +183,7 @@ fun SearchField(
                 Text(
                     text = placeholder,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = Color.White.copy(alpha = 0.82f),
                     // A narrow field (the phone's, beside the account photo)
                     // must cut the hint short, not wrap it out of the pill.
                     maxLines = 1,
@@ -140,7 +195,7 @@ fun SearchField(
                 onValueChange = onQueryChange,
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = Color.White,
                 ),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -169,7 +224,7 @@ fun SearchField(
                 Icon(
                     Icons.Rounded.Close,
                     contentDescription = stringResource(Res.string.clear_search),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = Color.White.copy(alpha = 0.9f),
                     modifier = Modifier.size(18.dp),
                 )
             }
