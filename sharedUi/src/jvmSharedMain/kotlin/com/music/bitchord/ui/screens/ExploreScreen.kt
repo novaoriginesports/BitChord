@@ -83,7 +83,7 @@ fun ExploreScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 if (showTitle) {
-                    item {
+                    item(key = "explore-title", contentType = "page-title") {
                         Text(
                             text = stringResource(Res.string.explore),
                             style = MaterialTheme.typography.displayLarge,
@@ -100,8 +100,8 @@ fun ExploreScreen(
                     }
                 }
                 when (state) {
-                    UiState.Loading -> item { ExploreSkeletonRows(columns) }
-                    is UiState.Error -> item {
+                    UiState.Loading -> item(contentType = "explore-skeleton") { ExploreSkeletonRows(columns) }
+                    is UiState.Error -> item(contentType = "message") {
                         MessageState(state.message, actionLabel = stringResource(Res.string.retry), onAction = onRetry)
                     }
                     is UiState.Success -> {
@@ -110,7 +110,7 @@ fun ExploreScreen(
                         val rows = state.data.flatMap(MoodGenreSection::items)
                             .distinctBy { it.browseId to it.params }
                             .chunked(columns)
-                        items(rows, key = { row -> row.first().let { "${it.browseId}|${it.params}" } }) { row ->
+                        items(rows, key = { row -> row.first().let { "${it.browseId}|${it.params}" } }, contentType = { "mood-genre-row" }) { row ->
                             MoodGenreRow(row = row, columns = columns, onCategoryClick = onCategoryClick)
                         }
                     }
