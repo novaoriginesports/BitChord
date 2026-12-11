@@ -55,14 +55,14 @@ class NovaOnlineGatewaySourceTest {
     }
 
     @Test
-    fun refusesNonHttpsGateway() = runTest {
+    fun refusesNonHttpsGateway() = runBlocking {
         val source = NovaOnlineGatewaySource("http://example.invalid", client)
 
         assertFalse(source.isConfigured())
     }
 
     @Test
-    fun reportsHttpFailureBeforeAnyToken() = runTest {
+    fun reportsHttpFailureBeforeAnyToken() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(503).setBody("temporarily unavailable"))
         val source = NovaOnlineGatewaySource(server.url("/").toString(), client)
 
