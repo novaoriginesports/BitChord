@@ -28,7 +28,7 @@ Some features depend on third-party services, source modules, credentials, or de
 
 - **App name:** NOVA MUSIC
 - **Developer:** NOVA. ORIGIN
-- **Android application ID:** `com.nova.music` for the production flavor
+- **Android application ID:** currently inherited as `com.music.bitchord`; this must be reviewed and separated before a public NOVA release.
 - **Repository:** [novaoriginesports/BitChord](https://github.com/novaoriginesports/BitChord)
 
 The repository name has not yet been changed. The production Android flavor uses a NOVA-specific application ID so it can be installed separately from the upstream BitChord app.
