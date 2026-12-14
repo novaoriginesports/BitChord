@@ -229,20 +229,7 @@ fun HomeScreen(
             },
         ) {
             if (title != null) {
-                item { HomeTitle(title, replayYear) }
-            }
-            if (onNovaAiClick != null) {
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER, vertical = 8.dp)
-                            .clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
-                            .clickable(onClick = onNovaAiClick).padding(horizontal = 18.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("✦  NOVA AI Chat", style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer)
-                    }
-                }
+                item { HomeTitle(title, replayYear, onNovaAiClick = onNovaAiClick) }
             }
             if (!signedIn && onSignIn != null) {
                 item {
@@ -688,6 +675,7 @@ private fun HomeTitle(
     title: String,
     replayYear: ReplayYearBadge? = null,
     modifier: Modifier = Modifier,
+    onNovaAiClick: (() -> Unit)? = null,
 ) {
     val style = MaterialTheme.typography.displayLarge
     val logoHeight = with(LocalDensity.current) { (style.fontSize * LOGO_TO_FONT).toDp() }
@@ -710,6 +698,23 @@ private fun HomeTitle(
             if (replayYear != null) {
                 Spacer(Modifier.width(14.dp))
                 ReplayYearButton(replayYear, height = logoHeight * 0.68f)
+            }
+            Spacer(Modifier.weight(1f))
+            if (onNovaAiClick != null) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .clickable(onClick = onNovaAiClick),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "✦",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         // "Listen now" is hidden for now; the wordmark above stays.
