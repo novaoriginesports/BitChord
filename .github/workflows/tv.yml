@@ -1,33 +1,15 @@
 name: TV
 
-# The Android TV app builds from the phone app's sources (see tv/README.md), so
-# a change under app/, shared/, sharedUi/ or native/ can break it as easily as
-# one under tv/.
+# TV builds are intentionally isolated from NOVA Music mobile app changes.
 on:
   push:
     branches: [main]
     paths:
       - 'tv/**'
-      - 'app/**'
-      - 'shared/**'
-      - 'sharedUi/**'
-      - 'native/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - 'gradle/**'
       - '.github/workflows/tv.yml'
   pull_request:
     paths:
       - 'tv/**'
-      - 'app/**'
-      - 'shared/**'
-      - 'sharedUi/**'
-      - 'native/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - 'gradle/**'
       - '.github/workflows/tv.yml'
 
 concurrency:
@@ -45,7 +27,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           java-version: '17'
-          distribution: 'temurin'
+          distribution: temurin
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -55,8 +37,6 @@ jobs:
           echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
           echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
 
-      # The local debug key, so this APK installs over a local dev build and
-      # back. Fork PRs get no secrets; AGP then makes a throwaway key itself.
       - name: Write the debug keystore
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}

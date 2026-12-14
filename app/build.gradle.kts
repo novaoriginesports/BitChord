@@ -35,6 +35,13 @@ val lastfmSecret: String = (
         ?: ""
     ).trim()
 
+// Public HTTPS NOVA gateway URL; never put provider credentials in the Android app.
+val novaAiGatewayUrl: String = (
+    localProps.getProperty("NOVA_AI_GATEWAY_URL")
+        ?: System.getenv("NOVA_AI_GATEWAY_URL")
+        ?: ""
+    ).trim().trimEnd('/')
+
 /*
  * Where Listen Together's party server lives. Not a credential — it is a public
  * URL, and every device in a party has to be pointed at the same one — but it is
@@ -99,6 +106,7 @@ android {
         // Last.fm credentials are supplied locally and never committed.
         buildConfigField("String", "LASTFM_API_KEY", "\"${lastfmApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "LASTFM_SECRET", "\"${lastfmSecret.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        buildConfigField("String", "NOVA_AI_GATEWAY_URL", "\"${novaAiGatewayUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField(
             "String",
             "LISTEN_TOGETHER_SERVER",
@@ -112,15 +120,22 @@ android {
         // Which release assets are this app's: the phone and TV APKs ship in
         // the same GitHub release, told apart by file name. See
         // AppUpdateChecker.apkAssetUrl.
-        buildConfigField("String", "UPDATE_APK_PREFIX", "\"BitChord-\"")
+        buildConfigField("String", "UPDATE_APK_PREFIX", "\"NOVA-MUSIC-\"")
     }
 
     splits {
         abi {
             isEnable = true
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = true
+            // CI can produce a compact phone-only APK for the user's arm64 device.
+            // Normal builds keep all ABI splits and the universal APK.
+            if (providers.gradleProperty("novaArm64Only").orNull == "true") {
+                include("arm64-v8a")
+                isUniversalApk = false
+            } else {
+                include("armeabi-v7a", "arm64-v8a", "x86_64")
+                isUniversalApk = true
+            }
         }
     }
 

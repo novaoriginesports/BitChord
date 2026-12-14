@@ -106,6 +106,9 @@ android {
         // TV has no addons; AddonAuth only reaches the compiler through the
         // shared phone sources, so it gets no server.
         buildConfigField("String", "ADDON_AUTH_URL", "\"\"")
+        // Shared phone sources compile in the TV target too; keep the optional NOVA gateway config defined.
+        val novaAiGatewayUrl = (localProps.getProperty("NOVA_AI_GATEWAY_URL") ?: System.getenv("NOVA_AI_GATEWAY_URL") ?: "").trim().trimEnd('/')
+        buildConfigField("String", "NOVA_AI_GATEWAY_URL", "\"${novaAiGatewayUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         // The TV APKs share a GitHub release with the phone ones and are told
         // apart by name (BitChordTV-v1.8.apk, BitChordTV-v1.8_x86_64.apk), so
         // the updater installs the TV app here, never the phone app. See
