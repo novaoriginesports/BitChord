@@ -24,6 +24,12 @@ val localProps = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+val novaAiGatewayUrl: String = (
+    localProps.getProperty("NOVA_AI_GATEWAY_URL")
+        ?: System.getenv("NOVA_AI_GATEWAY_URL")
+        ?: ""
+    ).trim().trimEnd('/')
+
 val lastfmApiKey: String = (
     localProps.getProperty("LASTFM_API_KEY")
         ?: System.getenv("LASTFM_API_KEY")
@@ -96,6 +102,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        buildConfigField("String", "NOVA_AI_GATEWAY_URL", "\"${novaAiGatewayUrl}\"")
         // Last.fm credentials are supplied locally and never committed.
         buildConfigField("String", "LASTFM_API_KEY", "\"${lastfmApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "LASTFM_SECRET", "\"${lastfmSecret.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
