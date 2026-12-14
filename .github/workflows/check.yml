@@ -51,11 +51,19 @@ jobs:
       - name: Build optimized arm64 QA APK
         run: ./gradlew :app:assembleDevBenchmark -Pandroid.injected.build.abi=arm64-v8a
 
+      - name: Inspect generated APKs
+        if: always()
+        run: |
+          echo "Generated APK files:"
+          find app/build/outputs/apk -type f -name '*.apk' -print
+          echo "APK sizes:"
+          find app/build/outputs/apk -type f -name '*.apk' -exec du -h {} \;
+
       - name: Upload optimized arm64 QA APK
         uses: actions/upload-artifact@v4
         with:
           name: nova-arm64-qa
-          path: app/build/outputs/apk/dev/benchmark/*arm64-v8a*.apk
+          path: app/build/outputs/apk/dev/benchmark/*.apk
           if-no-files-found: error
 
       - name: Upload test reports
