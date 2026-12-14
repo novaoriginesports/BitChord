@@ -188,6 +188,7 @@ fun HomeScreen(
      * feed, which is YouTube's category page rather than the listener's Home.
      */
     homeLayout: HomeLayout = HomeLayout.Default,
+    onNovaAiClick: (() -> Unit)? = null,
 ) {
     // YouTube's Listen again drawn as Speed dial, a grid at the head of Home
     // (see [SpeedDialShelf]); off leaves the shelf as the feed's other rows are.
@@ -229,6 +230,19 @@ fun HomeScreen(
         ) {
             if (title != null) {
                 item { HomeTitle(title, replayYear) }
+            }
+            if (onNovaAiClick != null) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = PAGE_GUTTER, vertical = 8.dp)
+                            .clip(RoundedCornerShape(18.dp)).background(MaterialTheme.colorScheme.secondaryContainer)
+                            .clickable(onClick = onNovaAiClick).padding(horizontal = 18.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text("✦  NOVA AI Chat", style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                }
             }
             if (!signedIn && onSignIn != null) {
                 item {
