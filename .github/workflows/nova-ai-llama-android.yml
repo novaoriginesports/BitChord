@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - feature/nova-ai-runtime-bridge
+      - nova/pikamusic-integration-ai
     paths:
       - ".github/workflows/nova-ai-llama-android.yml"
   pull_request:
@@ -20,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      LLAMA_CPP_COMMIT: efa8709
+      LLAMA_CPP_COMMIT: efa8709c5421c9c9303aeab8e3a30efa5534c118
       ANDROID_NDK_VERSION: "27.2.12479018"
     steps:
       - name: Checkout NOVA Music
@@ -53,7 +54,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ggml-org/llama.cpp
-          ref: efa8709
+          ref: efa8709c5421c9c9303aeab8e3a30efa5534c118
           path: .build/llama.cpp
           fetch-depth: 1
 
