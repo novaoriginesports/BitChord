@@ -2,7 +2,7 @@ name: Check
 
 on:
   push:
-    branches: [main]
+    branches: [main, nova/upstream-refresh]
   pull_request:
 
 concurrency:
