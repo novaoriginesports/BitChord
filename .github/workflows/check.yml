@@ -2,7 +2,7 @@ name: Check
 
 on:
   push:
-    branches: [main]
+    branches: [main, nova/canonical-nova-qa]
   pull_request:
 
 concurrency:
@@ -31,8 +31,8 @@ jobs:
           echo "LISTEN_TOGETHER_SERVER=${{ secrets.LISTEN_TOGETHER_SERVER }}" >> local.properties
           echo "ADDON_AUTH_SERVER=${{ secrets.ADDON_AUTH_SERVER }}" >> local.properties
 
-      # The local debug key, so this APK installs over a local dev build and
-      # back. Fork PRs get no secrets; AGP then makes a throwaway key itself.
+      # Keep the same debug key between QA runs so a QA APK can update a
+      # previous QA install. This is NOT the production release signing key.
       - name: Write the debug keystore
         env:
           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
@@ -44,26 +44,32 @@ jobs:
       - run: chmod +x gradlew
 
       - name: Tests
-        run: ./gradlew testDevDebugUnitTest
+        run: ./gradlew :app:testDevDebugUnitTest
 
-      # Release-optimized runtime (R8 + resource shrinking), debug-signed for QA.
-      # The benchmark variant intentionally shares com.dev.bitchord with devDebug.
-      - name: Build optimized installable dev QA APK
-        run: ./gradlew assembleDevBenchmark
+      # Build the actual production-flavor app name/package (NOVA MUSIC),
+      # not the side-by-side development flavor (NOVA MUSIC Dev).
+      # Benchmark inherits release R8/resource shrinking but is debug-signed:
+      # QA only; it must not be presented as a signed production release.
+      - name: Build canonical NOVA MUSIC QA APK
+        run: ./gradlew :app:assembleProdBenchmark
 
-      - name: Verify universal APK exists
+      - name: Verify one universal NOVA MUSIC APK exists
         shell: bash
         run: |
           set -euo pipefail
-          find app/build/outputs/apk/dev/benchmark -maxdepth 1 -type f -name '*.apk' -print
-          test -n "$(find app/build/outputs/apk/dev/benchmark -maxdepth 1 -type f -name '*universal*.apk' -print -quit)"
+          APK_DIR="app/build/outputs/apk/prod/benchmark"
+          find "$APK_DIR" -maxdepth 1 -type f -name '*.apk' -print
+          APK="$(find "$APK_DIR" -maxdepth 1 -type f -name '*universal*.apk' -print -quit)"
+          test -n "$APK"
+          echo "Verified QA APK: $APK"
 
-      - name: Upload optimized universal dev QA APK
+      - name: Upload canonical NOVA MUSIC QA APK
         uses: actions/upload-artifact@v4
         with:
-          name: nova-dev-universal-qa
-          path: app/build/outputs/apk/dev/benchmark/*universal*.apk
+          name: nova-music-qa-universal
+          path: app/build/outputs/apk/prod/benchmark/*universal*.apk
           if-no-files-found: error
+          compression-level: 0
 
       - name: Upload test reports
         if: failure()
