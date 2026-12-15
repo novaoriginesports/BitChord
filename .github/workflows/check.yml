@@ -51,22 +51,23 @@ jobs:
       - name: Build optimized arm64 QA APK
         run: ./gradlew :app:assembleDevBenchmark -Pandroid.injected.build.abi=arm64-v8a
 
-      # AGP's flavor/build-type output directory can vary by plugin version.
-      # Search the APK output tree instead of assuming a nested folder layout.
+      # AGP can place APK outputs outside the conventional app/build/outputs/apk
+      # tree when the project applies custom output/build-directory conventions.
+      # Discover the actual generated artifact from the workspace after assemble.
       - name: Collect optimized arm64 QA APK
         shell: bash
         run: |
           set -euo pipefail
-          echo "Generated APKs:"
-          find app/build/outputs/apk -type f -name '*.apk' -print
-          mapfile -t apks < <(find app/build/outputs/apk -type f -name '*arm64-v8a*.apk' -print)
+          echo "Generated APKs in workspace:"
+          find . -type f -name '*.apk' -not -path './.git/*' -print
+          mapfile -t apks < <(find . -type f -name '*arm64-v8a*.apk' -not -path './.git/*' -print)
           if [ "${#apks[@]}" -ne 1 ]; then
-            echo "::error::Expected exactly one arm64-v8a APK, found ${#apks[@]}."
+            echo "::error::Expected exactly one arm64-v8a APK in workspace, found ${#apks[@]}."
             exit 1
           fi
           mkdir -p app/build/outputs/qa
           cp "${apks[0]}" app/build/outputs/qa/NOVA-arm64-qa.apk
-          echo "Selected APK:"
+          echo "Selected APK: ${apks[0]}"
           du -h app/build/outputs/qa/NOVA-arm64-qa.apk
 
       - name: Upload optimized arm64 QA APK
