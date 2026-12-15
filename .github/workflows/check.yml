@@ -46,14 +46,24 @@ jobs:
       - name: Tests
         run: ./gradlew testDevDebugUnitTest
 
-      - name: Build the dev APK
-        run: ./gradlew assembleDevDebug
+      # Release-optimized runtime (R8 + resource shrinking), debug-signed for QA.
+      # The benchmark variant intentionally shares com.dev.bitchord with devDebug.
+      - name: Build optimized installable dev QA APK
+        run: ./gradlew assembleDevBenchmark
 
-      - name: Upload the dev APK
+      - name: Verify universal APK exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          find app/build/outputs/apk/dev/benchmark -maxdepth 1 -type f -name '*.apk' -print
+          test -n "$(find app/build/outputs/apk/dev/benchmark -maxdepth 1 -type f -name '*universal*.apk' -print -quit)"
+
+      - name: Upload optimized universal dev QA APK
         uses: actions/upload-artifact@v4
         with:
-          name: bitchord-dev-debug
-          path: app/build/outputs/apk/dev/debug/*.apk
+          name: nova-dev-universal-qa
+          path: app/build/outputs/apk/dev/benchmark/*universal*.apk
+          if-no-files-found: error
 
       - name: Upload test reports
         if: failure()
