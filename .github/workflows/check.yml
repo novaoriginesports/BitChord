@@ -51,17 +51,17 @@ jobs:
       - name: Build optimized arm64 QA APK
         run: ./gradlew :app:assembleDevBenchmark -Pandroid.injected.build.abi=arm64-v8a
 
-      # AGP places ABI split APKs in nested ABI directories. Collect the exact
-      # arm64 artifact instead of assuming it is at the variant root.
+      # AGP's flavor/build-type output directory can vary by plugin version.
+      # Search the APK output tree instead of assuming a nested folder layout.
       - name: Collect optimized arm64 QA APK
         shell: bash
         run: |
           set -euo pipefail
-          echo "Generated benchmark APKs:"
-          find app/build/outputs/apk/dev/benchmark -type f -name '*.apk' -print
-          mapfile -t apks < <(find app/build/outputs/apk/dev/benchmark -type f -name '*arm64-v8a*.apk' -print)
+          echo "Generated APKs:"
+          find app/build/outputs/apk -type f -name '*.apk' -print
+          mapfile -t apks < <(find app/build/outputs/apk -type f -name '*arm64-v8a*.apk' -print)
           if [ "${#apks[@]}" -ne 1 ]; then
-            echo "::error::Expected exactly one arm64-v8a benchmark APK, found ${#apks[@]}."
+            echo "::error::Expected exactly one arm64-v8a APK, found ${#apks[@]}."
             exit 1
           fi
           mkdir -p app/build/outputs/qa
