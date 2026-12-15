@@ -51,19 +51,29 @@ jobs:
       - name: Build optimized arm64 QA APK
         run: ./gradlew :app:assembleDevBenchmark -Pandroid.injected.build.abi=arm64-v8a
 
-      - name: Inspect generated APKs
-        if: always()
+      # AGP places ABI split APKs in nested ABI directories. Collect the exact
+      # arm64 artifact instead of assuming it is at the variant root.
+      - name: Collect optimized arm64 QA APK
+        shell: bash
         run: |
-          echo "Generated APK files:"
-          find app/build/outputs/apk -type f -name '*.apk' -print
-          echo "APK sizes:"
-          find app/build/outputs/apk -type f -name '*.apk' -exec du -h {} \;
+          set -euo pipefail
+          echo "Generated benchmark APKs:"
+          find app/build/outputs/apk/dev/benchmark -type f -name '*.apk' -print
+          mapfile -t apks < <(find app/build/outputs/apk/dev/benchmark -type f -name '*arm64-v8a*.apk' -print)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one arm64-v8a benchmark APK, found ${#apks[@]}."
+            exit 1
+          fi
+          mkdir -p app/build/outputs/qa
+          cp "${apks[0]}" app/build/outputs/qa/NOVA-arm64-qa.apk
+          echo "Selected APK:"
+          du -h app/build/outputs/qa/NOVA-arm64-qa.apk
 
       - name: Upload optimized arm64 QA APK
         uses: actions/upload-artifact@v4
         with:
           name: nova-arm64-qa
-          path: app/build/outputs/apk/dev/benchmark/*.apk
+          path: app/build/outputs/qa/NOVA-arm64-qa.apk
           if-no-files-found: error
 
       - name: Upload test reports
