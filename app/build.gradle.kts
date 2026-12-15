@@ -215,7 +215,8 @@ android {
         create("benchmark") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
-            applicationIdSuffix = ".benchmark"
+            // Keep the normal dev package so this optimized QA build installs as NOVA Dev.
+            // It uses the same debug signing key as devDebug and can update it in place.
             matchingFallbacks += listOf("release")
         }
     }
