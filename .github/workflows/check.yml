@@ -51,6 +51,34 @@ jobs:
       - name: Build optimized arm64 QA APK
         run: ./gradlew :app:assembleDevBenchmark -Pandroid.injected.build.abi=arm64-v8a
 
+      # Also publish a plain Dev Debug APK. It uses the normal Dev package ID
+      # (unlike Dev Benchmark, which has an extra .benchmark suffix), making it
+      # the compatibility/install fallback for testing on physical phones.
+      - name: Build standard arm64 Dev APK
+        run: ./gradlew :app:assembleDevDebug -Pandroid.injected.build.abi=arm64-v8a
+
+      - name: Collect standard arm64 Dev APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find . -type f -name '*arm64-v8a-debug.apk' -not -path './.git/*' -print)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "::error::Expected exactly one arm64-v8a Dev Debug APK, found ${#apks[@]}."
+            find . -type f -name '*.apk' -not -path './.git/*' -print
+            exit 1
+          fi
+          mkdir -p app/build/outputs/qa
+          cp "${apks[0]}" app/build/outputs/qa/NOVA-dev-arm64.apk
+          echo "Selected APK: ${apks[0]}"
+          du -h app/build/outputs/qa/NOVA-dev-arm64.apk
+
+      - name: Upload standard arm64 Dev APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nova-dev-arm64-install
+          path: app/build/outputs/qa/NOVA-dev-arm64.apk
+          if-no-files-found: error
+
       # AGP can place APK outputs outside the conventional app/build/outputs/apk
       # tree when the project applies custom output/build-directory conventions.
       # Discover the actual generated artifact from the workspace after assemble.
