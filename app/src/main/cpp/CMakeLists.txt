@@ -176,8 +176,7 @@ set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
 
 FetchContent_Declare(nova_llama
     GIT_REPOSITORY https://github.com/ggml-org/llama.cpp.git
-    GIT_TAG efa8709
-    GIT_SHALLOW TRUE
+    GIT_TAG efa8709c5421c9c9303aeab8e3a30efa5534c118
 )
 FetchContent_MakeAvailable(nova_llama)
 
