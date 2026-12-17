@@ -1,25 +1,27 @@
 # NOVA MUSIC
 
-NOVA MUSIC is an Android music player built from the BitChord codebase, with a separate NOVA-branded experience and a roadmap that brings selected Pika Music capabilities into one app.
+NOVA MUSIC combines the refreshed BitChord Android music-player foundation with selected Pika Music capabilities in one NOVA-branded app.
 
-## Android app
+## Android experience
 
-- Package identity: `com.music.bitchord` (preserved for compatibility with the original installed app).
-- Home: clean music feed with NOVA AI entry at the top-right.
-- Search: its own navigation destination; no search bar is placed on Home.
-- Playback: YouTube Music streaming, background playback, offline downloads, queue and playlist management, crossfade, Automix and equalizer.
-- Library: local music plus network sources such as SMB and WebDAV.
-- Lyrics and artwork: synced lyrics, artwork-driven theming and animated player surfaces.
-- Integrations: Spotify playlist import, Discord presence, Last.fm, Listen Together and microphone-based music recognition.
+- Home stays clean: there is no search field at the top; Search is its own navigation destination.
+- NOVA AI is available from the top-right Home action.
+- Production package identity remains `com.music.bitchord` for compatibility with the original installed app.
+- YouTube Music playback, background playback, queues, playlists, local files, downloads, SMB/WebDAV, synced lyrics, crossfade, Automix/equalizer and existing integrations are retained.
+- Music recognition is available from Search: audio is fingerprinted on-device and the compact fingerprint is sent to Shazam for matching. Recognition requires internet; the raw microphone recording is not saved.
+- NOVA AI includes online chat when the NOVA gateway is configured, plus an optional Qwen 2.5 0.5B GGUF model for on-device offline inference after download.
+- NOVA AI Music Studio can propose playlists or DJ sets, resolve suggestions to real YouTube Music tracks, preview existing-playlist edits and save changes to the signed-in library.
 
-## Build and QA
+## Build and verification
 
-The pull-request check builds a single optimized ARM64 QA APK with the production application ID. It is debug-signed for verification and is **not** an update for an already production-signed install.
+The pull-request check runs Android unit tests and builds one optimized ARM64 QA APK using the production package ID. It is debug-signed for QA and is **not** an update for an existing production-signed install.
 
-The official release workflow is tag-triggered (`v*`). It validates the existing release keystore, builds the production ARM64 APK, and publishes one canonical asset named `NOVA-MUSIC-arm64.apk`. Do not generate a replacement signing key: update compatibility depends on the original key.
+The official release workflow is tag-triggered (`v*`). It validates the original release keystore, builds one production ARM64 APK and publishes the canonical asset `NOVA-MUSIC-arm64.apk`. Do not generate a replacement signing key: update compatibility depends on the original key.
 
-## Upstream projects and license
+## Upstream and license
 
-NOVA MUSIC retains the GPL-3.0 license and credits the original [BitChord](https://github.com/kushagrasinghx/BitChord) project. Selected Pika Music components are being evaluated for integration from [PikaMusic](https://github.com/sauravverse1-ship-it/PikaMusic), also GPL-3.0. Keep upstream notices and attribution with any ported code.
+NOVA MUSIC retains the GPL-3.0 license and credits [BitChord](https://github.com/kushagrasinghx/BitChord) and [PikaMusic](https://github.com/sauravverse1-ship-it/PikaMusic), both GPL-3.0 projects. Upstream notices and attribution must remain with derived code.
 
-The app is not affiliated with YouTube or Google. Music availability and third-party integrations depend on their respective services.
+The legacy music folder `Music/BitChord` is intentionally preserved so existing downloads remain discoverable. Internal package and database identifiers are also preserved for upgrade compatibility.
+
+The app is not affiliated with YouTube, Google or Shazam. Third-party matching and integrations depend on their respective services.
