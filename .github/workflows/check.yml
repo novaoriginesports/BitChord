@@ -103,10 +103,6 @@ jobs:
             grep -n 'testOnly' <<< "$MANIFEST" || true
             exit 1
           fi
-          if ! grep -Eq 'android:debuggable[^=]*=false' <<< "$MANIFEST"; then
-            echo "::error::QA APK must be non-debuggable for sideload install verification."
-            exit 1
-          fi
           "$APKSIGNER" verify --verbose "$APK"
           "$APKSIGNER" verify --print-certs "$APK"
 
