@@ -119,7 +119,7 @@ android {
         // Which release assets are this app's: the phone and TV APKs ship in
         // the same GitHub release, told apart by file name. See
         // AppUpdateChecker.apkAssetUrl.
-        buildConfigField("String", "UPDATE_APK_PREFIX", "\"BitChord-\"")
+        buildConfigField("String", "UPDATE_APK_PREFIX", "\"NOVA-MUSIC-\"")
     }
 
     splits {
@@ -152,10 +152,11 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "com.dev.bitchord"
-            resValue("string", "app_name", "BitChord Dev")
+            resValue("string", "app_name", "NOVA MUSIC Dev")
         }
         create("prod") {
             dimension = "env"
+            resValue("string", "app_name", "NOVA MUSIC")
             // Matches defaultConfig — this is the package already shipped/installed.
         }
     }
@@ -221,7 +222,6 @@ android {
         create("benchmark") {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
-            applicationIdSuffix = ".benchmark"
             matchingFallbacks += listOf("release")
         }
     }
