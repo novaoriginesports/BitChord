@@ -41,10 +41,34 @@ jobs:
           mkdir -p ~/.android
           printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
       - run: chmod +x gradlew
-      - name: Unit tests
-        run: ./gradlew :app:testDevDebugUnitTest
-      - name: Build the production-package ARM64 QA APK
-        run: ./gradlew :app:assembleProdBenchmark -Pandroid.injected.build.abi=arm64-v8a
+      - name: Unit tests (retry Maven rate limits)
+        shell: bash
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            set +e
+            ./gradlew :app:testDevDebugUnitTest 2>&1 | tee "/tmp/nova-unit-tests-$attempt.log"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [[ "$status" -eq 0 ]]; then exit 0; fi
+            if ! grep -Eiq '429|Too Many Requests|502|503|504' "/tmp/nova-unit-tests-$attempt.log"; then exit "$status"; fi
+            if [[ "$attempt" -lt 3 ]]; then sleep $((attempt * 20)); fi
+          done
+          exit 1
+      - name: Build the production-package ARM64 QA APK (retry Maven rate limits)
+        shell: bash
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            set +e
+            ./gradlew :app:assembleProdBenchmark -Pandroid.injected.build.abi=arm64-v8a 2>&1 | tee "/tmp/nova-apk-build-$attempt.log"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [[ "$status" -eq 0 ]]; then exit 0; fi
+            if ! grep -Eiq '429|Too Many Requests|502|503|504' "/tmp/nova-apk-build-$attempt.log"; then exit "$status"; fi
+            if [[ "$attempt" -lt 3 ]]; then sleep $((attempt * 20)); fi
+          done
+          exit 1
       - name: Collect exactly one canonical NOVA MUSIC ARM64 QA APK
         shell: bash
         run: |
