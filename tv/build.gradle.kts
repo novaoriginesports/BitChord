@@ -111,7 +111,7 @@ android {
         )
         // TV has no addons; AddonAuth only reaches the compiler through the
         // shared phone sources, so it gets no server.
-        buildConfigField("String", "NOVA_AI_GATEWAY_URL", "\"\${novaAiGatewayUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        buildConfigField("String", "NOVA_AI_GATEWAY_URL", "\"${novaAiGatewayUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
         buildConfigField("String", "ADDON_AUTH_URL", "\"\"")
         // The TV APKs share a GitHub release with the phone ones and are told
         // apart by name (BitChordTV-v1.8.apk, BitChordTV-v1.8_x86_64.apk), so
