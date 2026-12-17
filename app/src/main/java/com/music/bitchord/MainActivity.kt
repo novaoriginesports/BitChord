@@ -4088,6 +4088,7 @@ private fun BitChordApp(
                 FrostedTopBar(
                     title = when (route) {
                         AppRoute.NovaAI -> "NOVA AI"
+                        AppRoute.MusicRecognition -> "Music recognition"
                         AppRoute.Spotify -> stringResource(R.string.spotify)
                         AppRoute.Downloads -> stringResource(R.string.downloads)
                         AppRoute.Discord -> "Discord"
