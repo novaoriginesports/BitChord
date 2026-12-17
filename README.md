@@ -10,7 +10,7 @@ NOVA MUSIC is an Android music player built from the BitChord codebase, with a s
 - Playback: YouTube Music streaming, background playback, offline downloads, queue and playlist management, crossfade, Automix and equalizer.
 - Library: local music plus network sources such as SMB and WebDAV.
 - Lyrics and artwork: synced lyrics, artwork-driven theming and animated player surfaces.
-- Integrations: Spotify playlist import, Discord presence, Last.fm and Listen Together where configured.
+- Integrations: Spotify playlist import, Discord presence, Last.fm, Listen Together and microphone-based music recognition.
 
 ## Build and QA
 

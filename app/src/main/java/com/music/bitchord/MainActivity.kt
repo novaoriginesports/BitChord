@@ -380,6 +380,7 @@ import com.music.bitchord.data.settings.LibraryViewType
 import com.music.bitchord.data.settings.LocalMusicSort
 import com.music.bitchord.ui.screens.HomeScreen
 import com.music.bitchord.ui.screens.NovaAiChatScreen
+import com.music.bitchord.ui.screens.MusicRecognitionScreen
 import com.music.bitchord.ui.screens.MixesScreen
 import com.music.bitchord.ui.screens.LibraryGridPage
 import com.music.bitchord.ui.screens.LibraryScreen
@@ -3171,7 +3172,16 @@ private fun BitChordApp(
                         detailListStates.getOrPut(key) { LazyListState() }
                     }
                     val pageContent: @Composable () -> Unit = {
-                        if (pageRoute == AppRoute.NovaAI) {
+                        if (pageRoute == AppRoute.MusicRecognition) {
+                            MusicRecognitionScreen(
+                                onBack = goBack,
+                                onSearchSong = { title ->
+                                    navigator.pop()
+                                    selectedTab = TAB_SEARCH
+                                    viewModel.searchFor(title)
+                                },
+                            )
+                        } else if (pageRoute == AppRoute.NovaAI) {
                             NovaAiChatScreen(onBack = goBack)
                         } else if (pageRoute == AppRoute.History) {
                             HistoryScreen(
@@ -3747,6 +3757,7 @@ private fun BitChordApp(
                                 contentPadding = listPadding,
                             )
                             TAB_SEARCH -> SearchScreen(
+                                onRecognizeClick = { navigator.push(AppRoute.MusicRecognition) },
                                 query = query,
                                 onQueryChange = viewModel::onQueryChange,
                                 filter = filter,
