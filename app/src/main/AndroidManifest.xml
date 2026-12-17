@@ -76,6 +76,8 @@
 
     <application
         android:name=".BitChordApplication"
+        android:testOnly="false"
+        tools:replace="android:testOnly"
         android:allowBackup="true"
         android:appCategory="audio"
         android:usesCleartextTraffic="true"

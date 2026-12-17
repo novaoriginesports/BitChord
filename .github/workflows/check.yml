@@ -82,6 +82,34 @@ jobs:
           mkdir -p dist
           cp "${apks[0]}" dist/NOVA-MUSIC-ARM64-QA.apk
           sha256sum dist/NOVA-MUSIC-ARM64-QA.apk
+
+      - name: Verify NOVA QA APK is directly installable
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="dist/NOVA-MUSIC-ARM64-QA.apk"
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          AAPT="$BUILD_TOOLS/aapt"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          test -x "$AAPT"
+          test -x "$APKSIGNER"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.music.bitchord.novaqa'"
+          echo "$BADGING" | grep -F "sdkVersion:'26'"
+          echo "$BADGING" | grep -F "native-code: 'arm64-v8a'"
+          MANIFEST="$("$AAPT" dump xmltree "$APK" AndroidManifest.xml)"
+          if ! grep -Eq 'android:testOnly[^=]*=false' <<< "$MANIFEST"; then
+            echo "::error::APK is marked testOnly or the manifest flag could not be verified. File-manager installation would fail."
+            grep -n 'testOnly' <<< "$MANIFEST" || true
+            exit 1
+          fi
+          if ! grep -Eq 'android:debuggable[^=]*=false' <<< "$MANIFEST"; then
+            echo "::error::QA APK must be non-debuggable for sideload install verification."
+            exit 1
+          fi
+          "$APKSIGNER" verify --verbose "$APK"
+          "$APKSIGNER" verify --print-certs "$APK"
+
       - name: Upload the one canonical NOVA MUSIC QA APK
         uses: actions/upload-artifact@v4
         with:
