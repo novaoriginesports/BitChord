@@ -2,6 +2,8 @@ package com.music.bitchord.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CancellationException
@@ -10,6 +12,12 @@ import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.flow.collect
 import com.music.bitchord.BuildConfig
 import com.music.bitchord.ai.NovaAiMessage
+import com.music.bitchord.ai.NovaAiModelCatalog
+import com.music.bitchord.ai.NovaChatState
+import com.music.bitchord.ai.NovaModelDownloadManager
+import com.music.bitchord.ai.NovaModelDownloadState
+import com.music.bitchord.ai.NativeLlamaNovaChatEngine
+import java.io.File
 import com.music.bitchord.ai.NovaAiChatHistory
 import com.music.bitchord.ai.NovaOnlineGatewaySource
 import kotlinx.coroutines.launch
@@ -38,6 +46,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,6 +77,22 @@ fun NovaAiChatScreen(
     var sendError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val gatewayUrl = BuildConfig.NOVA_AI_GATEWAY_URL
+    val model = NovaAiModelCatalog.qwen25_05bInstructQ4Km
+    val downloadManager = remember(context) { NovaModelDownloadManager(context) }
+    val downloadState by downloadManager.state.collectAsState()
+    val localEngine = remember { NativeLlamaNovaChatEngine() }
+    val localEngineState by localEngine.state.collectAsState()
+    var localModelFile by remember(context) { mutableStateOf<File?>(null) }
+    LaunchedEffect(downloadManager) {
+        localModelFile = downloadManager.refreshInstalledModel(model)
+    }
+    LaunchedEffect(downloadState) {
+        if (downloadState is NovaModelDownloadState.Ready) {
+            localModelFile = (downloadState as NovaModelDownloadState.Ready).file
+        }
+    }
+    val localReady = localEngineState is NovaChatState.Ready
+    val chatAvailable = localReady || gatewayUrl.isNotBlank()
     val httpClient = remember { HttpClient(OkHttp) }
     val onlineSource = remember(gatewayUrl, httpClient) {
         NovaOnlineGatewaySource(gatewayUrl, httpClient)
@@ -116,7 +141,72 @@ fun NovaAiChatScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (chatMessages.isNotEmpty()) {
+                Surface(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("NOVA LOCAL · OFFLINE MODEL", fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
+                    Text(
+                        "Qwen 2.5 0.5B · Q4_K_M · about 469 MiB download · Apache-2.0",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    when (val state = downloadState) {
+                        is NovaModelDownloadState.Downloading -> {
+                            val received = state.receivedBytes / (1024 * 1024)
+                            val total = state.totalBytes / (1024 * 1024)
+                            Text("Downloading model: $received / $total MiB", style = MaterialTheme.typography.bodySmall)
+                        }
+                        is NovaModelDownloadState.Failed -> Text(state.reason, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        is NovaModelDownloadState.Ready -> Text("Model downloaded and checksum verified.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                        NovaModelDownloadState.Idle -> Text("Download once to use NOVA AI without internet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    when (localEngineState) {
+                        NovaChatState.Loading -> Text("Loading model into memory…", style = MaterialTheme.typography.bodySmall)
+                        NovaChatState.Ready -> Text("NOVA Local is loaded in RAM.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
+                        is NovaChatState.Failed -> Text(localEngineState.reason, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        else -> Unit
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            enabled = downloadState !is NovaModelDownloadState.Downloading && localEngineState !is NovaChatState.Loading,
+                            onClick = {
+                                scope.launch {
+                                    val file = localModelFile
+                                    if (localReady) {
+                                        localEngine.unloadModel()
+                                    } else if (file != null) {
+                                        localEngine.loadModel(file.absolutePath)
+                                    } else {
+                                        val result = downloadManager.download(model)
+                                        localModelFile = result.getOrNull()
+                                    }
+                                }
+                            },
+                        ) {
+                            Text(when {
+                                localReady -> "Unload model"
+                                localModelFile != null -> "Load offline model"
+                                downloadState is NovaModelDownloadState.Downloading -> "Downloading…"
+                                else -> "Download offline model"
+                            })
+                        }
+                        if (localModelFile != null) {
+                            TextButton(
+                                enabled = !localReady && localEngineState !is NovaChatState.Loading,
+                                onClick = {
+                                    downloadManager.deleteModel(model.id)
+                                    localModelFile = null
+                                },
+                            ) { Text("Delete model") }
+                        }
+                    }
+                }
+            }
+
+            if (chatMessages.isNotEmpty()) {
                     TextButton(
                         enabled = !sending,
                         onClick = {
@@ -207,9 +297,9 @@ fun NovaAiChatScreen(
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
-            if (gatewayUrl.isBlank()) {
+            if (gatewayUrl.isBlank() && !localReady) {
                 Text(
-                    "NOVA online gateway is awaiting deployment. No provider key is needed in the app.",
+                    "NOVA online gateway is awaiting deployment. Download and load NOVA Local above for offline chat; no provider key is needed in the app.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(bottom = 8.dp),
@@ -219,11 +309,11 @@ fun NovaAiChatScreen(
                 value = prompt,
                 onValueChange = { prompt = it },
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-                enabled = gatewayUrl.isNotBlank() && !sending,
+                enabled = chatAvailable && !sending,
                 placeholder = { Text("Message NOVA AI…") },
                 trailingIcon = {
                     IconButton(
-                        enabled = gatewayUrl.isNotBlank() && prompt.isNotBlank() && !sending,
+                        enabled = chatAvailable && prompt.isNotBlank() && !sending,
                         onClick = {
                             val userText = prompt.trim()
                             if (userText.isNotEmpty()) {
@@ -238,7 +328,23 @@ fun NovaAiChatScreen(
                                     sending = true
                                     scope.launch {
                                     try {
-                                        onlineSource.streamReply(history).collect { token ->
+                                        val responseFlow = if (localReady) {
+                                            val localPrompt = buildString {
+                                                append("<|im_start|>system\\nYou are NOVA AI, a helpful and accurate music companion. Be clear, honest, and concise.\\n<|im_end|>\\n")
+                                                history.takeLast(10).forEach { message ->
+                                                    append("<|im_start|>")
+                                                    append(message.role)
+                                                    append("\\n")
+                                                    append(message.content)
+                                                    append("<|im_end|>\\n")
+                                                }
+                                                append("<|im_start|>assistant\\n")
+                                            }
+                                            localEngine.streamReply(localPrompt)
+                                        } else {
+                                            onlineSource.streamReply(history)
+                                        }
+                                        responseFlow.collect { token ->
                                             val last = chatMessages.lastOrNull()
                                             if (last?.role == "assistant") {
                                                 chatMessages = chatMessages.dropLast(1) +
@@ -272,7 +378,7 @@ fun NovaAiChatScreen(
                 singleLine = true,
             )
             Text(
-                text = if (gatewayUrl.isBlank()) "ONLINE GATEWAY NOT DEPLOYED" else "NOVA ONLINE",
+                text = if (localReady) "NOVA LOCAL · OFFLINE" else if (gatewayUrl.isBlank()) "DOWNLOAD MODEL FOR OFFLINE CHAT" else "NOVA ONLINE",
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 24.dp, top = 8.dp),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -154,3 +154,35 @@ if(BCHORD_BUILD_NATIVE_TESTS)
     target_compile_options(usb_stream_test PRIVATE -std=c++17 -Wall -Wextra)
     add_test(NAME usb_stream_test COMMAND usb_stream_test)
 endif()
+
+
+# NOVA AI offline inference. llama.cpp is pinned to the same revision used by
+# the standalone ARM64 native build gate. Static GGML/llama libraries are
+# linked into one app-owned JNI library so the APK carries no untracked
+# runtime .so dependencies.
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_SERVER OFF CACHE BOOL "" FORCE)
+set(LLAMA_BUILD_APP OFF CACHE BOOL "" FORCE)
+set(LLAMA_OPENSSL OFF CACHE BOOL "" FORCE)
+set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
+set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
+set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
+set(GGML_BACKEND_DL OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(nova_llama
+    GIT_REPOSITORY https://github.com/ggml-org/llama.cpp.git
+    GIT_TAG efa8709
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(nova_llama)
+
+add_library(bitchord_novaai SHARED jni/nova_ai_jni.cpp)
+target_include_directories(bitchord_novaai PRIVATE ${nova_llama_SOURCE_DIR}/include)
+target_compile_options(bitchord_novaai PRIVATE -O3 -fvisibility=hidden -Wall -Wextra)
+target_link_libraries(bitchord_novaai PRIVATE llama ${log-lib})
+target_link_options(bitchord_novaai PRIVATE "-Wl,-z,max-page-size=16384")
