@@ -20,6 +20,8 @@ import com.music.bitchord.ai.NativeLlamaNovaChatEngine
 import java.io.File
 import com.music.bitchord.ai.NovaAiChatHistory
 import com.music.bitchord.ai.NovaOnlineGatewaySource
+import com.music.bitchord.ai.NovaAiMusicStudio
+import com.music.bitchord.ai.NovaAiPlaylistDraft
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Arrangement
@@ -83,6 +85,12 @@ fun NovaAiChatScreen(
     val localEngine = remember { NativeLlamaNovaChatEngine() }
     val localEngineState by localEngine.state.collectAsState()
     var localModelFile by remember(context) { mutableStateOf<File?>(null) }
+    var studioPrompt by rememberSaveable { mutableStateOf("") }
+    var studioDjMode by rememberSaveable { mutableStateOf(false) }
+    var studioBusy by remember { mutableStateOf(false) }
+    var studioStatus by remember { mutableStateOf<String?>(null) }
+    var studioDraft by remember { mutableStateOf<NovaAiPlaylistDraft?>(null) }
+    var studioSaved by remember { mutableStateOf(false) }
     LaunchedEffect(downloadManager) {
         localModelFile = downloadManager.refreshInstalledModel(model)
     }
@@ -203,6 +211,110 @@ fun NovaAiChatScreen(
                             ) { Text("Delete model") }
                         }
                     }
+                }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("NOVA AI MUSIC STUDIO", fontWeight = FontWeight.SemiBold, letterSpacing = 0.7.sp)
+                            Text("Create a real YouTube Music playlist from a vibe or DJ brief.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = accent)
+                    }
+                    OutlinedTextField(
+                        value = studioPrompt,
+                        onValueChange = { studioPrompt = it.take(500); studioDraft = null; studioSaved = false },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Describe your music vibe") },
+                        placeholder = { Text("e.g. Hindi indie for a midnight drive, smooth energy build") },
+                        minLines = 2,
+                        maxLines = 4,
+                        enabled = !studioBusy,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(enabled = !studioBusy, onClick = { studioDjMode = false; studioDraft = null; studioSaved = false }) {
+                            Text(if (!studioDjMode) "✓ AI Playlist" else "AI Playlist")
+                        }
+                        TextButton(enabled = !studioBusy, onClick = { studioDjMode = true; studioDraft = null; studioSaved = false }) {
+                            Text(if (studioDjMode) "✓ AI DJ Set" else "AI DJ Set")
+                        }
+                    }
+                    Button(
+                        enabled = !studioBusy && studioPrompt.trim().length >= 3 && chatAvailable,
+                        onClick = {
+                            studioBusy = true
+                            studioStatus = "Starting NOVA Music Studio…"
+                            studioDraft = null
+                            studioSaved = false
+                            scope.launch {
+                                try {
+                                    studioDraft = NovaAiMusicStudio.generatePlaylist(
+                                        prompt = studioPrompt,
+                                        djSet = studioDjMode,
+                                        useLocalModel = localReady,
+                                        localEngine = localEngine,
+                                        onlineSource = onlineSource,
+                                        onProgress = { studioStatus = it },
+                                    )
+                                    studioStatus = "Matched tracks are ready. Review them before saving."
+                                } catch (failure: Exception) {
+                                    if (failure is CancellationException) throw failure
+                                    studioStatus = failure.message ?: "Could not build the playlist."
+                                } finally {
+                                    studioBusy = false
+                                }
+                            }
+                        },
+                    ) {
+                        if (studioBusy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        else Text(if (studioDjMode) "Build DJ set" else "Create playlist")
+                    }
+                    studioStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    studioDraft?.let { draft ->
+                        Text(draft.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text("${draft.songs.size} tracks matched in YouTube Music", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                        draft.songs.take(8).forEachIndexed { index, song ->
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("${index + 1}.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                Column(Modifier.weight(1f)) {
+                                    Text(song.title, style = MaterialTheme.typography.bodySmall, maxLines = 1)
+                                    Text(song.artist, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                }
+                            }
+                        }
+                        if (draft.songs.size > 8) Text("…and ${draft.songs.size - 8} more tracks", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (draft.unmatched.isNotEmpty()) Text("${draft.unmatched.size} suggestions could not be matched and will not be added.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        Button(
+                            enabled = !studioBusy && !studioSaved,
+                            onClick = {
+                                studioBusy = true
+                                scope.launch {
+                                    try {
+                                        NovaAiMusicStudio.savePrivatePlaylist(draft).fold(
+                                            onSuccess = {
+                                                studioSaved = true
+                                                studioStatus = "Saved as a private playlist in your YouTube Music library."
+                                            },
+                                            onFailure = { studioStatus = it.message ?: "Playlist could not be saved. Check YouTube Music sign-in." },
+                                        )
+                                    } finally {
+                                        studioBusy = false
+                                    }
+                                }
+                            },
+                        ) { Text(if (studioSaved) "Saved privately ✓" else "Save private playlist") }
+                    }
+                    if (!chatAvailable) Text(
+                        "Load NOVA Local above or configure NOVA Online to use Music Studio.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
 
