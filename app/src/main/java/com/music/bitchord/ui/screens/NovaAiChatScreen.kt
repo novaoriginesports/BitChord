@@ -22,6 +22,10 @@ import com.music.bitchord.ai.NovaAiChatHistory
 import com.music.bitchord.ai.NovaOnlineGatewaySource
 import com.music.bitchord.ai.NovaAiMusicStudio
 import com.music.bitchord.ai.NovaAiPlaylistDraft
+import com.music.bitchord.ai.NovaAiPlaylistChangePlan
+import com.music.bitchord.data.model.UserPlaylist
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.Arrangement
@@ -91,6 +95,14 @@ fun NovaAiChatScreen(
     var studioStatus by remember { mutableStateOf<String?>(null) }
     var studioDraft by remember { mutableStateOf<NovaAiPlaylistDraft?>(null) }
     var studioSaved by remember { mutableStateOf(false) }
+    var userPlaylists by remember { mutableStateOf<List<UserPlaylist>>(emptyList()) }
+    var selectedPlaylist by remember { mutableStateOf<UserPlaylist?>(null) }
+    var playlistMenuExpanded by remember { mutableStateOf(false) }
+    var editInstruction by rememberSaveable { mutableStateOf("") }
+    var editBusy by remember { mutableStateOf(false) }
+    var editStatus by remember { mutableStateOf<String?>(null) }
+    var editPlan by remember { mutableStateOf<NovaAiPlaylistChangePlan?>(null) }
+    var editApplied by remember { mutableStateOf(false) }
     LaunchedEffect(downloadManager) {
         localModelFile = downloadManager.refreshInstalledModel(model)
     }
@@ -315,6 +327,118 @@ fun NovaAiChatScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(bottom = 18.dp),
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("NOVA AI PLAYLIST EDITOR", fontWeight = FontWeight.SemiBold, letterSpacing = 0.7.sp)
+                    Text("Ask NOVA to add or remove songs from one of your existing playlists. Nothing changes until you approve the preview.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Box {
+                        TextButton(
+                            enabled = !editBusy,
+                            onClick = {
+                                if (userPlaylists.isEmpty()) {
+                                    editBusy = true
+                                    scope.launch {
+                                        NovaAiMusicStudio.loadUserPlaylists().fold(
+                                            onSuccess = { loaded ->
+                                                userPlaylists = loaded
+                                                selectedPlaylist = loaded.firstOrNull()
+                                                editStatus = if (loaded.isEmpty()) "No editable YouTube Music playlists were found." else "Choose a playlist to edit."
+                                            },
+                                            onFailure = { editStatus = it.message ?: "Could not load playlists. Check sign-in." },
+                                        )
+                                        editBusy = false
+                                    }
+                                } else playlistMenuExpanded = true
+                            },
+                        ) { Text(selectedPlaylist?.title ?: if (userPlaylists.isEmpty()) "Load my playlists" else "Choose playlist") }
+                        DropdownMenu(expanded = playlistMenuExpanded, onDismissRequest = { playlistMenuExpanded = false }) {
+                            userPlaylists.forEach { playlist ->
+                                DropdownMenuItem(
+                                    text = { Text(playlist.title, maxLines = 1) },
+                                    onClick = {
+                                        selectedPlaylist = playlist
+                                        editPlan = null
+                                        editApplied = false
+                                        playlistMenuExpanded = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    OutlinedTextField(
+                        value = editInstruction,
+                        onValueChange = { editInstruction = it.take(500); editPlan = null; editApplied = false },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("What should change?") },
+                        placeholder = { Text("e.g. remove slow songs and add more upbeat Hindi tracks") },
+                        minLines = 2,
+                        maxLines = 4,
+                        enabled = !editBusy,
+                    )
+                    Button(
+                        enabled = !editBusy && chatAvailable && selectedPlaylist != null && editInstruction.trim().length >= 3,
+                        onClick = {
+                            val target = selectedPlaylist ?: return@Button
+                            editBusy = true
+                            editPlan = null
+                            editApplied = false
+                            scope.launch {
+                                try {
+                                    editPlan = NovaAiMusicStudio.previewPlaylistChanges(
+                                        playlist = target,
+                                        instruction = editInstruction,
+                                        useLocalModel = localReady,
+                                        localEngine = localEngine,
+                                        onlineSource = onlineSource,
+                                        onProgress = { editStatus = it },
+                                    )
+                                    editStatus = "Review the proposed changes below. Your playlist has not been changed."
+                                } catch (failure: Exception) {
+                                    if (failure is CancellationException) throw failure
+                                    editStatus = failure.message ?: "Could not prepare playlist changes."
+                                } finally {
+                                    editBusy = false
+                                }
+                            }
+                        },
+                    ) {
+                        if (editBusy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        else Text("Preview changes")
+                    }
+                    editStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    editPlan?.let { plan ->
+                        Text("${plan.playlist.title} · ${plan.totalExistingSongs} current tracks", fontWeight = FontWeight.SemiBold)
+                        Text("Add ${plan.addSongs.size} · Remove ${plan.removeSongs.size}", color = MaterialTheme.colorScheme.primary)
+                        plan.addSongs.take(5).forEach { Text("+ ${it.title} — ${it.artist}", style = MaterialTheme.typography.bodySmall) }
+                        plan.removeSongs.take(5).forEach { Text("− ${it.title} — ${it.artist}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                        if (plan.unmatched.isNotEmpty()) Text("${plan.unmatched.size} requested additions could not be matched and will not be added.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        Button(
+                            enabled = !editBusy && !editApplied && (plan.addSongs.isNotEmpty() || plan.removeSongs.isNotEmpty()),
+                            onClick = {
+                                editBusy = true
+                                scope.launch {
+                                    NovaAiMusicStudio.applyPlaylistChanges(plan).fold(
+                                        onSuccess = { message ->
+                                            editApplied = true
+                                            editStatus = message
+                                        },
+                                        onFailure = { failure ->
+                                            editStatus = failure.message ?: "Playlist update failed. Check YouTube Music sign-in."
+                                        },
+                                    )
+                                    editBusy = false
+                                }
+                            },
+                        ) { Text(if (editApplied) "Changes applied ✓" else "Apply changes") }
+                    }
+                    if (!chatAvailable) Text("Load NOVA Local above or configure NOVA Online to edit playlists.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
