@@ -61,7 +61,7 @@ jobs:
           set -uo pipefail
           for attempt in 1 2 3; do
             set +e
-            ./gradlew :app:assembleProdBenchmark -Pandroid.injected.build.abi=arm64-v8a 2>&1 | tee "/tmp/nova-apk-build-$attempt.log"
+            ./gradlew :app:assembleProdBenchmark -Pandroid.injected.build.abi=arm64-v8a -Pandroid.injected.testOnly=false 2>&1 | tee "/tmp/nova-apk-build-$attempt.log"
             status=${PIPESTATUS[0]}
             set -e
             if [[ "$status" -eq 0 ]]; then exit 0; fi

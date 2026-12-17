@@ -227,6 +227,8 @@ android {
             applicationIdSuffix = ".novaqa"
             resValue("string", "app_name", "NOVA MUSIC QA")
             signingConfig = signingConfigs.getByName("debug")
+            // Keep the QA APK non-debuggable and explicitly installable by Android's package installer.
+            isDebuggable = false
             matchingFallbacks += listOf("release")
         }
     }
