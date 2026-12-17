@@ -223,7 +223,8 @@ android {
             initWith(getByName("release"))
             // QA builds must install alongside the production app. The debug
             // certificate can never update an app signed by the original key.
-            applicationIdSuffix = ".qa"
+            // Give every QA install a dedicated package, separate from production and legacy QA installs.
+            applicationIdSuffix = ".novaqa"
             resValue("string", "app_name", "NOVA MUSIC QA")
             signingConfig = signingConfigs.getByName("debug")
             matchingFallbacks += listOf("release")
