@@ -166,7 +166,7 @@ fun NovaAiChatScreen(
                     when (localEngineState) {
                         NovaChatState.Loading -> Text("Loading model into memory…", style = MaterialTheme.typography.bodySmall)
                         NovaChatState.Ready -> Text("NOVA Local is loaded in RAM.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
-                        is NovaChatState.Failed -> Text(localEngineState.reason, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        is NovaChatState.Failed -> Text((localEngineState as NovaChatState.Failed).reason, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                         else -> Unit
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
