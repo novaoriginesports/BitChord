@@ -55,20 +55,21 @@ class NativeLlamaNovaChatEngine(
         val handle = nativeHandle
         check(handle != 0L) { "Download and load the NOVA Local model first." }
 
+        val producer = this
         val generation = launch(Dispatchers.IO) {
             val result = runCatching {
                 nativeGenerate(handle, prompt) { token -> trySend(token).isSuccess }
             }
             result.fold(
                 onSuccess = { code ->
-                    if (code == 0) close()
-                    else close(IllegalStateException(when (code) {
+                    if (code == 0) producer.close()
+                    else producer.close(IllegalStateException(when (code) {
                         -3 -> "NOVA Local context is full. Clear older chat messages and retry."
                         -6 -> "NOVA Local could not evaluate the prompt."
                         else -> "NOVA Local generation failed ($code)."
                     }))
                 },
-                onFailure = { close(it) },
+                onFailure = { producer.close(it) },
             )
         }
 

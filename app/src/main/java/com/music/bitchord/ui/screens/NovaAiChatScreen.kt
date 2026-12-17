@@ -330,15 +330,15 @@ fun NovaAiChatScreen(
                                     try {
                                         val responseFlow = if (localReady) {
                                             val localPrompt = buildString {
-                                                append("<|im_start|>system\\nYou are NOVA AI, a helpful and accurate music companion. Be clear, honest, and concise.\\n<|im_end|>\\n")
+                                                append("<|im_start|>system\nYou are NOVA AI, a helpful and accurate music companion. Be clear, honest, and concise.\n<|im_end|>\n")
                                                 history.takeLast(10).forEach { message ->
                                                     append("<|im_start|>")
                                                     append(message.role)
-                                                    append("\\n")
+                                                    append("\n")
                                                     append(message.content)
-                                                    append("<|im_end|>\\n")
+                                                    append("<|im_end|>\n")
                                                 }
-                                                append("<|im_start|>assistant\\n")
+                                                append("<|im_start|>assistant\n")
                                             }
                                             localEngine.streamReply(localPrompt)
                                         } else {
