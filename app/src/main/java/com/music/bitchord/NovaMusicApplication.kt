@@ -68,6 +68,7 @@ class NovaMusicApplication : Application(), SingletonImageLoader.Factory, Config
     @kotlin.OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate() {
         super.onCreate()
+        applyNovaLauncherBrandingMigration()
         // The player is drawn by the shared UI module; this is what it reads
         // underneath — settings, the Canvas decoder, outputs, the party.
         AndroidStreamHooks.installEarly()
@@ -347,6 +348,19 @@ class NovaMusicApplication : Application(), SingletonImageLoader.Factory, Config
     private val emulatedGpu: Boolean by lazy {
         listOf("/vendor/lib64", "/vendor/lib", "/system/lib64", "/system/lib")
             .any { java.io.File("$it/egl/libEGL_emulation.so").exists() }
+    }
+
+    /**
+     * Existing installs can have a legacy glass/neon alias enabled by the old
+     * app. Restore the official NOVA launcher mark once; later user selections
+     * remain respected.
+     */
+    private fun applyNovaLauncherBrandingMigration() {
+        val migrations = getSharedPreferences("nova_music_migrations", MODE_PRIVATE)
+        if (!migrations.getBoolean("nova_launcher_v1", false)) {
+            AppIcon.apply(this, AppIcon.Default)
+            migrations.edit().putBoolean("nova_launcher_v1", true).apply()
+        }
     }
 
     private fun initLastfm() {
