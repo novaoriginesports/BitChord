@@ -247,7 +247,7 @@ class NovaMusicApplication : Application(), SingletonImageLoader.Factory, Config
         // wait for, and the age guard means nothing in flight can match.
         CoroutineScope(Dispatchers.IO).launch {
             Downloads.reclaimOrphanedPackages(this@NovaMusicApplication)
-            Downloads.reclaimOrphanedArtwork(this@BitChordApplication)
+            Downloads.reclaimOrphanedArtwork(this@NovaMusicApplication)
         }
         // Listens queued before the app was killed go out now rather than
         // waiting for the next play to trigger a flush. Off the joined thread:
