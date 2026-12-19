@@ -155,7 +155,7 @@ fun NovaMusicTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         typography = when (font) {
-            AppFont.DEFAULT -> BitChordTypography
+            AppFont.DEFAULT -> NovaMusicTypography
             AppFont.LEGACY -> LegacyTypography
         },
         content = content,
